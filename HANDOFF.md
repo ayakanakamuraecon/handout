@@ -2,7 +2,7 @@
 
 作業を再開する際は、着手前に必ずこのファイルを読むこと（`/Dropbox/CLAUDE.md` 参照）。
 
-**最終更新**: 2026-11-16（作業終了時点） / 職場PC（DESKTOP-UT3TJSB）
+**最終更新**: 2026-12-02（作業終了時点） / 家PC（THINKPAD-AURA）
 
 ## 目的・背景
 
@@ -268,6 +268,14 @@
   - **本文の整理**：国際比較の図の直後の箇条書きから、旧データ（PIAACの数学的思考力・読解力）に基づく1項目を削除し、「月収」を「賃金」に修正。三谷（2020）の2つの入れ子項目は、ユーザー確認済みのため残した
 
 - [x] 不要になった画像17枚を削除（2026-11-16、職場PC、ユーザー指示）。`images/`と`docs/images/`の両方（計34ファイル）。対象：SVG化で置き換えた`labor_colhighwage`／`labor_colrate`／`labor_shirk`／`labor_switch`／`labor_trainfrm`／`labor_traingen`／`labor_wdifmf`／`labor_wdifus`／`labor_workforce_oecd`／`labor_workhour`（.png）と`labor_unpaidwork.gif`、および元画像のバックアップ`labor_colrate_orig_backup`／`labor_switch_orig_backup`／`labor_unemp_orig_backup`／`labor_wage_regnonreg_orig_backup`／`labor_wdifmf_orig_backup`／`labor_wdifus_orig_backup`（.png）。いずれも`.qmd`等から参照されておらず、gitで追跡済みのため`git checkout`で復元できる。**削除しなかったもの**：`labor_fig.pptx`（図の編集用の元ファイル）、`labor_flow.png`／`labor_sdcurveshift.png`／`labor_workerstructure.png`（参照されていないが由来が不明のため保留）、`labor_unemp.png`（コメントアウトした「失業と不安定雇用」の下書きが参照）、`dataintro_*`・`seminar_*`系（labor_*のスコープ外）。削除によるコミットは未実施
+- [x] **`seminar_schedule_2nd.html`（2回生スケジュール）の新規作成と、`seminar_*.html`／`sample_code.R`の一連の改訂**（2026-11-04〜12-02、家PC、ユーザー指示の対話で実施。`docs/`へは反映済み、最後に`cmp`で一致確認）
+  - **`seminar_schedule_2nd.html`新規作成**（`seminar_schedule_3rd-second.html`と同じCSS・部品）：タイトル「2回生スケジュール」（「（4Q）」は削除）、総論①ゼミ全体の流れ（2・3・4回生の3段ステップ`.flow`。3回生版には不要）、総論②2回生の位置づけ、各回一覧ナビ、第1〜8回の各回カード。第8回は「推定結果の発表（45分）」、発表3分・質疑3分、発表内容にヒント。
+  - **第2〜7回の演習を「必須演習／選択演習」に分け、各項目の文頭に`seminar_r.html`の該当節へのリンク**（表示名は下部ナビに合わせ「R の05「filter」」形式。リンク先は各h2のid：`#basics` `#import` `#wrangle` `#descriptive` `#viz` `#regression`。h3にidが無いため節単位）。補足を見る項目は「…の補足を見ながら、」。「ペアで相談」にはリンクを付けない。`【予想】`（予想してから実行）`【変える】`（値を変えて比べる）`ヒント：`は入れ子の`<ul>`で記載。第3〜8回の必須演習内容はユーザー提供の文面で差し替え済み。アンケートは第2回のみ`survey.csv`、他はオブジェクト名`survey`。欠損のヒントは`aq`（資料の`aq <- airquality`に合わせた）。
+  - **`seminar_schedule_3rd-second.html`**：本文ボックス（`.callout` `.compare-box` `.checklist div` `.session-note`）を`1em`に統一（CLAUDE.md規約に合わせた）。
+  - **パイプを`%>%`→`|>`に統一**（`seminar_r.html` 24箇所・`sample_code.R` 24箇所・`seminar_data.html` 5箇所）。ユーザー判断：初学者が最初に学ぶなら新しい書き方に合わせる。05「パイプ演算子」に注意書き（右側は括弧必須／`%>%`は同じ意味／R 4.1以降）を追加。ggplotも`df |> ggplot(aes(...))`の書き方に変更（`seminar_r.html`・`sample_code.R`、層の説明文も）。
+  - **`seminar_r.html`の修正**：04に「列を取り出す：$」（h3）を新設（`head(df$hwy)`→`[1] 29 29 31 30 26 26`、`length(df$hwy)`→`[1] 234`。Rで実行して確認）、07「変数ごとの統計量」の説明文を「04で扱った`$`で…」に差し替え、`output = "ファイル名.docx"`がmodelsummary v2.0以降で動かない旨の注意書きを09から07「Word形式で保存する」に移動、10の「質問チャンネル」への言及2か所を「Teamsの所定の投稿に返信」に変更、09「予測値を計算する」の`28.64`を`.pick`→`.hl`に変更、09「単回帰分析」末尾の「詳しい解釈」を「統計の基礎」の回帰分析の節（`seminar_tokei.html#data-regression`）＋「分析と解釈」の2本立てに変更。
+  - **`sample_code.R`全面書き換え**：ヘッダーを「ゼミ｜Rサンプルコード」とし、「第N回」区切りを廃止して`seminar_r.html`の節番号・節名（03〜09）に合わせた。コードは`seminar_r.html`と一致（`mean_hwy`等のアンダースコア、`aq`・`airquality`、06の`left_join`／`pivot_longer`／`pivot_wider`は別名のオブジェクト`df_x` `df_y` `df_wide` `df_long`で`df`を上書きしない、07の`$`、08の`economics`折れ線、09の`predict()`と`newdata`）。04の`ocean_temperature.csv`の行は削除しコメントアウト例のみ残した。ダミー変数章の未実施変更（relevel・`coef_omit`の説明追加）は対象外。
+  - **CSS（`seminar_r.html` `seminar_tokei.html` `seminar_data.html` `seminar_bunken.html` `seminar_bunseki.html`）**：`.codebox`を13px→15px、`.resultbox pre`（r・tokei）を12px→15px。`.note`（補足ブロック）を`.9em`（r・tokei。コード直後に補足が続くと大きく見えるため）。いずれも`CLAUDE.md`の規約に追記済み（本文ボックスは`1em`、例外として`.note`は`.9em`、コードは15px）。
 - [ ] **【保留・ゆくゆくは対応したい（ユーザー判断、2026-11-16）】`labor_supdem.qmd`の`labor_longwork.png`（1222行、「一人当たり平均年間総実労働時間」JILPT『データブック国際労働比較2024』）を、実データに基づくインタラクティブなSVGグラフにする** — 2026-08-13に「グラフ化候補」として挙げたまま未着手
 - [ ] **【保留・ゆくゆくは対応したい】`labor_intro.qmd`の残り4枚の画像のSVG化を検討する**：`labor_workforce.png`（総務省「労働力調査」、46行）／`labor_wage_regnonreg.png`（日本の男女・正規非正規別賃金率、190行）／`labor_wagegap_jpus.png`（211行）／`labor_classification.svg`（379行）。先にSVG化した3枚（労働時間・OECDの労働力率・無償労働）とは別の図。対象外と判断した経緯は記録にない
 - [ ] **【保留・ゆくゆくは対応したい】`labor_supdem.qmd`の理論図（約20枚。無差別曲線・予算制約線・需給曲線など、概念図のPNG）を、`labor_hc.qmd`の概念図4枚と同じ方式（静的SVGの`{{< include >}}`、` ```{=html} `で囲む）でSVG化する** — 規模が大きいので、着手時は図を種類ごとにまとめて進める
@@ -278,6 +286,8 @@
 - セッション中に判明した環境情報（git/quarto導入状況、Dropbox関連の不具合対処など）は、Claude Codeのローカルメモリではなくこの`HANDOFF.md`や`/Dropbox/CLAUDE.md`に書く方針にした。理由: ローカルメモリは家PC・職場PC間でDropbox同期されないため（`/Dropbox/CLAUDE.md`参照）。
 - `labor_search.qmd`のジョブ・サーチの理論は、「留保賃金」ではなく「機会費用を含めた純便益」で説明し、不等号（確率を考慮した便益の合計≧0）で立式する方針にした（2026-10-22）。理由：読者は期待値の概念を前提にできず、「第2志望に入社した場合と比べた増減」という基準を先に示した方が境目の意味が伝わるとユーザーが判断したため。詳細は上記TODOの項参照。
 - PC固有の情報を書くときは「このPC」ではなくホスト名／ニックネームで識別する方針にした（`/Dropbox/CLAUDE.md`の「PCの識別」参照）。
+- `seminar_*.html`のパイプは`|>`に統一する（2026-12-02、ユーザー判断）。理由：初学者が最初に学ぶ書き方を新しい方に合わせる。右側の関数に括弧が必須であることと、古い`%>%`も同じ意味で置き換えられることを注意書きで補う。
+- コードブロックは15px、補足（`.note`）は地の文の90%（2026-11、ユーザー判断）。理由：コードが小さく、直後の補足が相対的に大きく見えたため。
 
 ## 環境メモ（家PC / THINKPAD-AURA、2026-08-10時点）
 
@@ -288,6 +298,7 @@
 - git commit時、Dropbox同期起因とみられる `.git/logs/HEAD` への書き込みでコマンドがタイムアウトすることがあるが、実際にはコミット自体は成功していることが多い。タイムアウトしたら `git log` / `git status` で実際の結果を確認してから再実行を判断する（二重コミット防止）。`core.fsyncMethod fsync` / `windows.appendAtomically false` を設定済み。
 - `quarto render` 時、Dropboxの「クラウド ファイル プロバイダーが実行されていません」(os error 362) で `site_libs` 配下のコピーに失敗することがある。対処: Dropboxプロセスを再起動する（`Stop-Process -Name Dropbox -Force` → `${env:ProgramFiles(x86)}\Dropbox\Client\Dropbox.exe` を起動）。
 - `.quarto` キャッシュフォルダが壊れて disk I/O エラーになることがある。中身は再生成可能なキャッシュなので、フォルダごと削除すれば直る。
+- 2026-12-02時点：Pythonは未導入。置換などはGit Bash付属のperlで行った。`Rscript`はPATHに無いため、フルパス`/c/Program Files/R/R-4.6.1/bin/Rscript.exe`で実行する（`dplyr`・`ggplot2`は導入済みを確認）。
 
 ## 環境メモ（職場PC / DESKTOP-UT3TJSB、2026-09-01時点）
 

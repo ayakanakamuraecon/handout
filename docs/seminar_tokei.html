@@ -108,6 +108,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
   /* 目立たせる値（欠損・異常値など） */
   .flagged{color:var(--bad); font-weight:700; background:var(--bad-soft); padding:1px 6px; border-radius:3px;}
+  /* 現実には観測されない値（06の数値例） */
+  td.unobserved{color:#a8adb4;}
 
   /* 数式表示 */
   .formula{text-align:center; margin:14px 0; overflow-x:auto;}
@@ -215,6 +217,8 @@ document.addEventListener("DOMContentLoaded", function() {
     <a href="#data-summary">データを要約する</a>
     <a href="#data-graph">データのグラフ化</a>
     <a href="#data-regression">回帰分析の考え方・結果の読み方</a>
+    <a href="#causality">相関と因果</a>
+    <a href="#multiple-regression">重回帰分析</a>
   </nav>
 
   <h2 id="about"><span class="num">00</span>この資料について</h2>
@@ -492,7 +496,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   <div class="compare">
     <div class="compare-box neutral">
-      <span class="tag">散らばりが小さい（平均25）</span>
+      <span class="tag">散らばりが小さい</span>
       <svg class="diagram" viewBox="0 0 300 76" xmlns="http://www.w3.org/2000/svg">
         <line x1="20" y1="35" x2="280" y2="35" style="stroke:var(--line); stroke-width:2"/>
         <circle cx="134" cy="35" r="6" style="fill:var(--accent)"/>
@@ -506,7 +510,7 @@ document.addEventListener("DOMContentLoaded", function() {
       </svg>
     </div>
     <div class="compare-box neutral">
-      <span class="tag">散らばりが大きい（平均25）</span>
+      <span class="tag">散らばりが大きい</span>
       <svg class="diagram" viewBox="0 0 300 76" xmlns="http://www.w3.org/2000/svg">
         <line x1="20" y1="35" x2="280" y2="35" style="stroke:var(--line); stroke-width:2"/>
         <circle cx="72"  cy="35" r="6" style="fill:var(--accent)"/>
@@ -757,6 +761,359 @@ document.addEventListener("DOMContentLoaded", function() {
     <li><code>predict(model)</code> — 推定に使ったデータの各行について、Yの予測値を計算</li>
   </ul>
   <div class="note"><div class="note-label">補足</div>手元のデータにない新しい値で予測したいときは、<code>predict(model, newdata = data.frame(X = ...))</code> のように<code>newdata</code>を指定します。</div>
+
+  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
+
+  <h2 id="causality"><span class="num">06</span>相関と因果</h2>
+
+  <div class="callout">
+    <a class="secref" href="#data-regression">05 回帰分析の考え方・結果の読み方</a>では、回帰を「XからYを予測する道具」として扱いました。この章では、「<strong>Xを変えたらYは変わるのか（因果）</strong>」という別の問いを扱います。
+  </div>
+
+  <h3>この章から使うデータ</h3>
+  <p><code>modelr</code>パッケージの<code>heights</code>を使います。<code>modelr</code>は<code>tidyverse</code>と一緒にインストールされていますが、<code>library(tidyverse)</code>では読み込まれないため、<code>library(modelr)</code>で読み込みます。</p>
+  <p><code>heights</code>は、アメリカの長期追跡調査（NLSY79）の回答者7,006人のデータで、回答者は調査時点で47〜56歳です。主な変数は次のとおりです。</p>
+  <table>
+    <tr><th>変数</th><th>内容</th></tr>
+    <tr><td><code>income</code></td><td>年収（ドル）</td></tr>
+    <tr><td><code>height</code></td><td>身長（インチ）</td></tr>
+    <tr><td><code>sex</code></td><td>性別</td></tr>
+    <tr><td><code>marital</code></td><td>婚姻状態</td></tr>
+    <tr><td><code>education</code></td><td>教育年数</td></tr>
+    <tr><td><code>afqt</code></td><td>能力テストの得点（0〜100）</td></tr>
+  </table>
+  <div class="note"><div class="note-label">補足</div>01〜05では<code>mpg</code>を使ってきましたが、ここからは人の行動を扱うデータに切り替えます。</div>
+
+  <h3>予測と因果は別の問い</h3>
+  <p>身長で年収を回帰すると、身長が1インチ（約2.5cm）高いごとに、年収は平均的に<span class="pick">2,982</span>ドル高いという結果になります（R² = <span class="pick">0.047</span>）。</p>
+  <div class="qa">
+    <p class="q">「背を1インチ伸ばせば年収が2,982ドル上がる」と言える？</p>
+    <p class="a">予測としては（身長が1インチ高い人の年収は、平均的に2,982ドル高いと見積もる）正しい読み方ですが、<strong>因果としては言えません</strong>。その理由が、この章のテーマです。</p>
+  </div>
+
+  <h3>相関が因果を意味しない3つの理由</h3>
+
+  <h4>1. 偶然</h4>
+  <p>観測数が少ないと、本当は関係がなくても、係数が0から離れた値になることがあります。詳しくは<a class="secref" href="#uncertainty">09 推定の不確かさ</a>で扱います。</p>
+
+  <h4>2. 交絡（疑似相関）</h4>
+  <p>身長と年収の例で、男女別の平均を見てみます。</p>
+  <table>
+    <tr><th>性別</th><th>平均身長（インチ）</th><th>平均年収（ドル）</th></tr>
+    <tr><td>男性</td><td>70.1</td><td>53,510</td></tr>
+    <tr><td>女性</td><td>64.3</td><td>29,588</td></tr>
+  </table>
+  <p>男性は女性より平均身長が高く、平均年収も高くなっています。性別が身長と年収の両方に関わっているため、身長と年収に関係があるように見えるのです。</p>
+  <p>この章で本題にするのは、<strong>教育と年収</strong>の関係です。ここでは、能力（<code>afqt</code>）が教育と年収の両方に影響すると考えられます。実際、教育年数と<code>afqt</code>の相関は<span class="pick">0.59</span>です。</p>
+  <svg class="diagram" viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" style="max-width:520px; margin-left:auto; margin-right:auto;" role="img" aria-label="能力が教育と年収の両方に影響する因果図。教育から年収への矢印は疑問符つきの破線">
+    <defs>
+      <marker id="arrow-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/>
+      </marker>
+    </defs>
+    <rect x="140" y="10"  width="140" height="42" rx="4" style="fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.5"/>
+    <rect x="20"  y="145" width="110" height="42" rx="4" style="fill:#fff; stroke:var(--accent); stroke-width:1.5"/>
+    <rect x="290" y="145" width="110" height="42" rx="4" style="fill:#fff; stroke:var(--accent); stroke-width:1.5"/>
+    <text x="210" y="36"  text-anchor="middle" style="font-size:14px; fill:var(--ink); font-weight:700">能力（afqt）</text>
+    <text x="75"  y="171" text-anchor="middle" style="font-size:14px; fill:var(--ink); font-weight:700">教育</text>
+    <text x="345" y="171" text-anchor="middle" style="font-size:14px; fill:var(--ink); font-weight:700">年収</text>
+    <line x1="170" y1="52" x2="90"  y2="142" marker-end="url(#arrow-conf)" style="stroke:var(--ink); stroke-width:1.8"/>
+    <line x1="250" y1="52" x2="330" y2="142" marker-end="url(#arrow-conf)" style="stroke:var(--ink); stroke-width:1.8"/>
+    <line x1="132" y1="166" x2="287" y2="166" marker-end="url(#arrow-conf)" style="stroke:var(--ink); stroke-width:1.8; stroke-dasharray:6 4"/>
+    <text x="210" y="156" text-anchor="middle" style="font-size:20px; fill:var(--bad); font-weight:700">?</text>
+  </svg>
+  <p>このように、原因として注目している要因と結果の<strong>両方に影響する第三の要因</strong>を、<strong>交絡要因</strong>と呼びます。交絡要因があると、2つの変数の間に因果関係がなくても相関が現れたり、相関の大きさが因果の効果の大きさとずれたりします。</p>
+
+  <h4>3. 逆の因果</h4>
+  <p>既婚者の平均年収は<span class="pick">51,274</span>ドル、それ以外の人は<span class="pick">29,227</span>ドルで、22,047ドルの差があります。しかし、結婚が年収を上げたのか、年収の高い人が結婚しやすいのか、両方の向きが考えられます。</p>
+  <svg class="diagram" viewBox="0 0 420 70" xmlns="http://www.w3.org/2000/svg" style="max-width:520px; margin-left:auto; margin-right:auto;" role="img" aria-label="結婚と年収を両向きの矢印で結んだ図">
+    <defs>
+      <marker id="arrow-rev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/>
+      </marker>
+    </defs>
+    <rect x="20"  y="14" width="110" height="42" rx="4" style="fill:#fff; stroke:var(--accent); stroke-width:1.5"/>
+    <rect x="290" y="14" width="110" height="42" rx="4" style="fill:#fff; stroke:var(--accent); stroke-width:1.5"/>
+    <text x="75"  y="40" text-anchor="middle" style="font-size:14px; fill:var(--ink); font-weight:700">結婚</text>
+    <text x="345" y="40" text-anchor="middle" style="font-size:14px; fill:var(--ink); font-weight:700">年収</text>
+    <line x1="134" y1="35" x2="286" y2="35" marker-start="url(#arrow-rev)" marker-end="url(#arrow-rev)" style="stroke:var(--ink); stroke-width:1.8"/>
+  </svg>
+
+  <h3>本当に知りたい効果は、起きなかった方の結果がないと分からない</h3>
+  <p>効果を知りたい要因（ここでは<strong>大学に行くこと</strong>）を<strong>「介入」</strong>と呼びます。介入を受けた人たちを<strong>介入群</strong>、受けていない人たちを<strong>統制群</strong>と呼びます。</p>
+  <p>本当に知りたいのは、<strong>同じ人が</strong>介入を受けた場合（大学に行った場合）と、受けなかった場合（行かなかった場合）の年収の差です。ところが、実際に観測できるのは次のように片方だけです。</p>
+  <table>
+    <tr><th>人</th><th>大学に行った場合の年収</th><th>行かなかった場合の年収</th></tr>
+    <tr><td>Aさん</td><td>600万円</td><td><span class="flagged">?</span></td></tr>
+    <tr><td>Bさん</td><td>550万円</td><td><span class="flagged">?</span></td></tr>
+    <tr><td>Cさん</td><td><span class="flagged">?</span></td><td>350万円</td></tr>
+    <tr><td>Dさん</td><td><span class="flagged">?</span></td><td>300万円</td></tr>
+  </table>
+  <p class="table-caption">架空の数値例。</p>
+  <p>現実に比べられるのは、介入群（Aさん・Bさん）と統制群（Cさん・Dさん）という<strong>別の人どうし</strong>です。そのため、教育以外の違い（能力など）も、年収の差に混ざってしまいます。</p>
+  <p>表の「?」にあたる、実際には起きなかった方の結果を<strong>反実仮想</strong>と呼びます。</p>
+
+  <h3>他の条件をそろえて比べる</h3>
+  <p>理想的なのは、大学に行くかどうかを<strong>ランダムに割り当てる</strong>ことです。そうできれば、能力などの他の条件は、介入群と統制群で平均的にそろいます。詳しくは<a class="secref" href="#causal-methods">13 因果推論の手法</a>で扱います。</p>
+  <p>観察データ（割り当てを操作せずに集めたデータ）でできるのは、<strong>観測できる要因をそろえて比べる</strong>ことです。その方法が<a class="secref" href="#multiple-regression">07 重回帰分析</a>です。</p>
+  <div class="alert">
+    <strong>限界：観測できない要因は残ります。</strong><br>
+    教育年数と年収の関係で考えてみます。
+    <ul>
+      <li><code>heights</code>には<code>afqt</code>があるので、能力の一部はそろえられます。</li>
+      <li>しかし、<code>afqt</code>は能力の一側面を測ったテストの得点にすぎません。やる気・粘り強さ・家庭環境のように、教育年数と年収の両方に関わりそうな要因は、データにありません。</li>
+      <li>そもそも多くのデータには、<code>afqt</code>のような能力の指標自体がありません。</li>
+    </ul>
+    「Xと相関する、観測されない要因がない」ことを<strong>外生性</strong>と呼びます。回帰の係数を因果として読むには、この外生性が必要です。
+  </div>
+  <div class="tip">
+    <div class="tip-head">次の章に向けて</div>
+    <code>heights</code>では、教育年数が1年多いごとに、年収は平均的に<span class="pick">8,459</span>ドル高くなっています。能力（<code>afqt</code>）を考慮すると、この値はどう変わるでしょうか。<a class="secref" href="#multiple-regression">07 重回帰分析</a>で確認します。
+  </div>
+
+  <h3>卒論で書くときの注意</h3>
+  <div class="alert">
+    因果関係を示せていない分析で、「<strong>効果がある</strong>」「<strong>〜が〜を高める</strong>」と書かないようにしましょう。表現の使い分けは、<a href="seminar_bunseki.html" style="color:var(--accent);">分析と解釈</a>を参照してください。
+  </div>
+
+  <h3>もう少し詳しく：Rubinの因果モデルと因果効果の定義</h3>
+  <div class="note"><div class="note-label">補足</div>この部分は講義では扱いません。卒業研究で因果について書くときに参照してください。</div>
+
+  <h4>潜在的アウトカム</h4>
+  <p>本文で定義した介入・介入群・統制群を、記号で表します。</p>
+  <ul>
+    <li>\(D_i\)：個人 \(i\) が介入を受けたら1、受けなかったら0（\(D_i = 1\)の人が介入群、\(D_i = 0\)の人が統制群）</li>
+    <li>\(Y_i(1)\)：個人 \(i\) が介入を受けた場合の年収</li>
+    <li>\(Y_i(0)\)：個人 \(i\) が介入を受けなかった場合の年収</li>
+  </ul>
+  <p>\(Y_i(1)\)と\(Y_i(0)\)を<strong>潜在的アウトカム</strong>と呼びます。介入を受けるかどうかが決まる前から、1人につき2つの結果が考えられる、ということです。実際に観測される結果 \(Y_i\) は、次の式で表されます。</p>
+  <p class="formula">$$Y_i = D_i Y_i(1) + (1 - D_i) Y_i(0)$$</p>
+  <p>この考え方の枠組みを、<strong>Rubinの因果モデル</strong>（潜在的アウトカムの枠組み）と呼びます。</p>
+
+  <h4>因果効果の定義</h4>
+  <p>個人の因果効果は、「同じ人について、介入を受けた場合と受けなかった場合の結果の差」として定義します。</p>
+  <p class="formula">$$\tau_i = Y_i(1) - Y_i(0)$$</p>
+  <p>しかし、1人については\(Y_i(1)\)と\(Y_i(0)\)のどちらか一方しか観測できないため、\(\tau_i\)は誰についても観測できません。これを<strong>因果推論の根本問題</strong>と呼びます。</p>
+  <p>そこで、平均で考えます。</p>
+  <p class="formula">$$\text{ATE} = E[\,Y(1) - Y(0)\,]$$</p>
+  <p><strong>ATE</strong>（Average Treatment Effect、平均処置効果）は、<strong>全員</strong>の平均的な効果です。</p>
+  <p class="formula">$$\text{ATT} = E[\,Y(1) - Y(0) \mid D = 1\,]$$</p>
+  <p><strong>ATT</strong>（Average Treatment effect on the Treated、介入群の平均処置効果）は、<strong>介入を受けた人</strong>の平均的な効果です。</p>
+
+  <h4>前提：SUTVA</h4>
+  <p>この定義が意味をもつためには、<strong>SUTVA</strong>（Stable Unit Treatment Value Assumption）という前提が必要です。</p>
+  <ol>
+    <li><strong>干渉がない</strong>：他の人が介入を受けたかどうかは、自分の結果に影響しない。</li>
+    <li><strong>介入が1種類</strong>：介入の中身は1通りである（大学の種類や学部の違いなどは、同じ「大学に行く」として扱っている）。</li>
+  </ol>
+  <p>たとえば、周りの人の大学進学率が上がると大卒の希少性が下がり、自分の賃金も変わる、という場合は1つ目の前提が崩れます。</p>
+
+  <h4>単純な比較の分解（数値例）</h4>
+  <p>架空の4人の年収（万円）を考えます。ここでは説明のために、観測できないはずの値も書いています。</p>
+  <table>
+    <tr><th>人</th><th>\(D\)</th><th>\(Y(1)\)</th><th>\(Y(0)\)</th><th>観測される\(Y\)</th></tr>
+    <tr><td>A</td><td>1</td><td>600</td><td class="unobserved">500</td><td>600</td></tr>
+    <tr><td>B</td><td>1</td><td>550</td><td class="unobserved">450</td><td>550</td></tr>
+    <tr><td>C</td><td>0</td><td class="unobserved">400</td><td>350</td><td>350</td></tr>
+    <tr><td>D</td><td>0</td><td class="unobserved">350</td><td>300</td><td>300</td></tr>
+  </table>
+  <p class="table-caption">薄い色の数字は、現実には観測されない値。</p>
+  <p>介入群と統制群の平均をそのまま比べた差（単純な比較）は、次のように2つに分解できます。</p>
+  <p class="formula">$$\begin{aligned}
+\underbrace{E[Y \mid D=1] - E[Y \mid D=0]}_{\text{単純な比較}}
+&amp;= \underbrace{\{E[Y(1) \mid D=1] - E[Y(0) \mid D=1]\}}_{\text{ATT}} \\
+&amp;\quad + \underbrace{\{E[Y(0) \mid D=1] - E[Y(0) \mid D=0]\}}_{\text{選択バイアス}}
+\end{aligned}$$</p>
+  <p><strong>選択バイアス</strong>は、介入群と統制群が、介入がなくてももともと違っていた分を表します。数値で確認します。</p>
+  <ul>
+    <li>単純な比較：575 − 325 = <span class="pick">250</span></li>
+    <li>ATT：(100 + 100) / 2 = <span class="pick">100</span></li>
+    <li>選択バイアス：475 − 325 = <span class="pick">150</span></li>
+  </ul>
+  <p>たしかに、250 = 100 + 150 となっています。なお、ATEは (100 + 100 + 50 + 50) / 4 = <span class="pick">75</span> で、ATTとは一致しません。「<strong>誰にとっての効果か</strong>」によって、値が変わります。</p>
+
+  <h4>ランダムな割り当てのもとでは</h4>
+  <p>介入がランダムに割り当てられると、潜在的アウトカムと介入は独立になります。</p>
+  <p class="formula">$$(Y(1),\, Y(0)) \perp D$$</p>
+  <p>このとき\(E[Y(0) \mid D=1] = E[Y(0) \mid D=0]\)となるので、選択バイアスは0になります。さらにATT = ATEとなるため、単純な比較がそのままATEになります。手法としてのランダム化（RCT）は、<a class="secref" href="#causal-methods">13 因果推論の手法</a>で扱います。</p>
+
+  <h4>観察データでは</h4>
+  <p>ランダムな割り当てがない場合は、「観測できる要因 \(X\) をそろえれば、介入は潜在的アウトカムと独立とみなせる」という仮定を置きます。これを<strong>条件付き独立</strong>と呼びます。</p>
+  <p class="formula">$$(Y(1),\, Y(0)) \perp D \mid X$$</p>
+  <p>重回帰で要因をそろえることの根拠が、この仮定です。介入 \(D\) とそろえる要因 \(X\) を説明変数に入れた回帰では、外生性は次の式で表されます。</p>
+  <p class="formula">$$E[u \mid D, X] = 0$$</p>
+  <p>これは、本文で見た外生性（説明変数と相関する、観測されない要因がない）を、説明変数すべて（\(D\) と \(X\)）に当てはめた形です。この条件が崩れると回帰の係数に偏りが生じることは、<a class="secref" href="#multiple-regression">07 重回帰分析</a>で扱います。</p>
+  <div class="note"><div class="note-label">補足</div>介入 \(D\) の効果を因果として読むために必要なのは、より弱い条件 \(E[u \mid D, X] = E[u \mid X]\)（<strong>条件付き平均独立</strong>）です。これは、\(X\) が同じ人どうしで比べれば、観測されない要因の平均が \(D\) によって違わない、という意味です。この条件だけの場合、そろえるために入れた要因 \(X\) の係数は、因果として読めるとは限りません。卒業研究でコントロール変数の係数を因果として解釈しないのは、このためです。</div>
+  <p>この仮定は、データから確かめることができません。どの要因をそろえれば十分かは、研究者が論理的に説明する必要があります。</p>
+
+  <h4>参考文献</h4>
+  <ul>
+    <li>Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. <em>Journal of Educational Psychology, 66</em>(5), 688–701.</li>
+    <li>Holland, P. W. (1986). Statistics and causal inference. <em>Journal of the American Statistical Association, 81</em>(396), 945–960.</li>
+  </ul>
+
+  <h3>Rで確認する</h3>
+<div class="codebox">library(tidyverse)
+library(modelr)
+
+heights |&gt; group_by(sex) |&gt; summarise(height = mean(height), income = mean(income))
+lm(income ~ height, data = heights)
+lm(income ~ education, data = heights)</div>
+
+  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
+
+  <h2 id="multiple-regression"><span class="num">07</span>重回帰分析</h2>
+
+  <div class="callout">
+    <a class="secref" href="#causality">06 相関と因果</a>で見た「<strong>観測できる要因をそろえて比べる</strong>」を、回帰分析で行う方法が<strong>重回帰分析</strong>です。データは、同章と同じ<code>modelr</code>の<code>heights</code>を使います。
+  </div>
+
+  <h3>能力が同じ人どうしで比べるとは</h3>
+  <p>まず、能力テストの得点（<code>afqt</code>）が近い人どうしのグループに分けて、教育年数と年収の関係を考えてみます。</p>
+  <svg class="diagram" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" style="max-width:560px; margin-left:auto; margin-right:auto;" role="img" aria-label="教育年数と年収の散布図の概念図。全体に引いた直線は急で、能力のグループごとに引いた直線は緩やか">
+    <line x1="40" y1="230" x2="400" y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <line x1="40" y1="15"  x2="40"  y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <text x="220" y="255" text-anchor="middle" style="font-size:13px; fill:var(--ink)">教育年数</text>
+    <text x="22" y="122" text-anchor="middle" transform="rotate(-90 22 122)" style="font-size:13px; fill:var(--ink)">年収</text>
+    <g style="fill:var(--sub)">
+      <circle cx="65"  cy="205" r="4"/><circle cx="82"  cy="188" r="4"/><circle cx="98"  cy="204" r="4"/>
+      <circle cx="115" cy="183" r="4"/><circle cx="132" cy="200" r="4"/><circle cx="150" cy="178" r="4"/>
+      <circle cx="168" cy="195" r="4"/><circle cx="185" cy="174" r="4"/><circle cx="202" cy="190" r="4"/>
+      <circle cx="220" cy="170" r="4"/>
+    </g>
+    <g style="fill:var(--accent)">
+      <circle cx="205" cy="108" r="4"/><circle cx="222" cy="86"  r="4"/><circle cx="238" cy="104" r="4"/>
+      <circle cx="255" cy="81"  r="4"/><circle cx="272" cy="99"  r="4"/><circle cx="290" cy="76"  r="4"/>
+      <circle cx="308" cy="94"  r="4"/><circle cx="325" cy="72"  r="4"/><circle cx="342" cy="89"  r="4"/>
+      <circle cx="362" cy="68"  r="4"/>
+    </g>
+    <line x1="60"  y1="223" x2="372" y2="45"  style="stroke:var(--bad); stroke-width:2; stroke-dasharray:6 4"/>
+    <line x1="62"  y1="198" x2="224" y2="179" style="stroke:var(--sub); stroke-width:2.5"/>
+    <line x1="202" y1="99"  x2="366" y2="78"  style="stroke:var(--accent); stroke-width:2.5"/>
+    <circle cx="55" cy="24" r="4" style="fill:var(--accent)"/>
+    <text x="66" y="28" style="font-size:12px; fill:var(--ink)">afqtが高いグループ</text>
+    <circle cx="55" cy="43" r="4" style="fill:var(--sub)"/>
+    <text x="66" y="47" style="font-size:12px; fill:var(--ink)">afqtが低いグループ</text>
+    <line x1="49" y1="62" x2="63" y2="62" style="stroke:var(--bad); stroke-width:2; stroke-dasharray:4 3"/>
+    <text x="66" y="66" style="font-size:12px; fill:var(--ink)">全体に引いた直線</text>
+  </svg>
+  <p class="fig-note">概念図。全体の傾き（破線）には、「能力の高い人ほど教育年数も年収も高い」ことによる差が含まれます。グループ内で比べると、傾き（実線）は緩やかになります。重回帰は、このようにそろえたい要因（ここでは能力）の値をそろえたうえでの傾きを求めます。</p>
+
+  <p>グループに分けて比べる代わりに、1本の式でこれを行うのが重回帰分析です。</p>
+  <p>母集団の関係は、次の式で表します。</p>
+  <p class="formula">$$Y = \beta_0 + \beta_1 D + \beta_2 X + u$$</p>
+  <p>データから推定する式は、次のようになります。</p>
+  <p class="formula">$$\hat{Y} = \hat\beta_0 + \hat\beta_1 D + \hat\beta_2 X$$</p>
+  <p>\(D\)は<strong>効果を知りたい変数</strong>、\(X\)は<strong>そろえる要因</strong>（<strong>コントロール変数</strong>）です。<a class="secref" href="#causality">06 相関と因果</a>の「もう少し詳しく」と同じ記号を使っています。そろえる要因が複数あるときは、\(X\)を増やします（\(X_1, X_2, \ldots\)）。</p>
+  <div class="note"><div class="note-label">補足</div><a class="secref" href="#causality">06 相関と因果</a>では介入\(D\)を0か1の値で定義しましたが、ここでは教育年数のように連続的な値をとる変数も\(D\)として扱います。</div>
+
+  <p>\(\hat\beta_1\)は、「<strong>\(X\)が同じ人どうしで比べたときに、\(D\)が1単位違うと、\(Y\)が平均的にどれだけ違うか</strong>」と読みます。</p>
+  <p>たとえば<code>education</code>と<code>afqt</code>を入れた回帰では、<code>education</code>の係数は「能力テストの得点が同じ人どうしで比べたとき、教育年数が1年長い人は、年収が平均的にどれだけ高いか」を表します。</p>
+
+  <h3>能力や性別をそろえると、係数はどう変わるか</h3>
+  <p><a class="secref" href="#causality">06 相関と因果</a>で予告した「教育1年あたり8,459ドル」は、能力を考慮するとどう変わるでしょうか。3つのモデルを並べます。</p>
+  <table>
+    <tr><th></th><th>(1)</th><th>(2)</th><th>(3)</th></tr>
+    <tr><td><code>education</code></td><td>8,581</td><td>5,455</td><td>6,021</td></tr>
+    <tr><td><code>afqt</code></td><td></td><td>473</td><td>434</td></tr>
+    <tr><td>性別（女性）</td><td></td><td></td><td>−25,752</td></tr>
+    <tr><td>R²</td><td>0.156</td><td>0.194</td><td>0.245</td></tr>
+    <tr><td>N</td><td>6,735</td><td>6,735</td><td>6,735</td></tr>
+  </table>
+  <p class="table-caption">被説明変数は<code>income</code>（年収・ドル）。標準誤差は省略（09で扱う）。</p>
+  <ul>
+    <li><strong>(1)→(2)</strong>：能力（<code>afqt</code>）をそろえると、教育の係数は<span class="pick">8,581</span>から<span class="pick">5,455</span>に下がります。</li>
+  </ul>
+  <div class="note"><div class="note-label">補足</div>変数を足すと係数が変わるのは、モデルに入っていない変数による差の一部が、\(D\)の係数に含まれていたためです。たとえば(1)では、能力が高い人ほど教育年数が長いため、教育の係数には能力による年収の差の一部が含まれていました。<code>afqt</code>を入れると、その分が取り除かれます。詳しくは、本章の<a href="#omitted-variable-bias" style="color:var(--accent);">もう少し詳しく：欠落変数バイアス</a>へ。</div>
+  <ul>
+    <li><strong>(2)→(3)</strong>：性別をそろえると、教育の係数は逆に<span class="pick">6,021</span>に上がります。女性は男性より教育年数がやや長い（平均で約0.3年）一方で年収は低いため、性別を入れないと教育の係数が押し下げられていました。</li>
+  </ul>
+  <p>性別のような質的変数を回帰に入れる方法（ダミー変数）の詳細は、<a class="secref" href="#variables">08 変数の作り方</a>で扱います。係数が上がるか下がるかは、加えた変数が\(D\)や\(Y\)とどう関係しているかで決まります。</p>
+  <div class="note"><div class="note-label">補足：観測数をそろえる</div><code>afqt</code>には欠損があるため、(1)を全データで推定すると、係数は8,459、N = 6,996となります。モデルどうしを比べるときは、すべてのモデルで同じ観測を使います。</div>
+
+  <p>このように複数のモデルを並べた表を<strong>回帰表</strong>と呼びます。列がモデル、行が変数で、各セルは係数です。実際の表では、係数の下の括弧内に標準誤差が入ります（意味は<a class="secref" href="#uncertainty">09 推定の不確かさ</a>で扱います）。表の下部には、N（観測数）とR²を載せます。表の書き方や報告の作法は、<a href="seminar_bunseki.html" style="color:var(--accent);">分析と解釈</a>を参照してください。</p>
+
+  <h3>何をそろえればよいか</h3>
+  <ul>
+    <li><strong>入れる</strong>：\(D\)と\(Y\)の両方に影響しそうな要因（<a class="secref" href="#causality">06 相関と因果</a>の交絡要因）</li>
+    <li><strong>入れない</strong>：\(D\)の結果として決まる変数</li>
+  </ul>
+  <p>たとえば婚姻状態は、教育の結果として変わる可能性があります（教育が、出会いや結婚の時期に影響するなど）。このような変数を入れると、教育の効果の一部まで取り除いてしまうおそれがあります。</p>
+  <div class="alert">
+    <strong>コントロール変数（\(X\)）の係数は、因果効果として解釈しません。</strong><br>
+    \(X\)をそろえるのは、\(D\)の係数を読むためです（<a class="secref" href="#causality">06 相関と因果</a>の「もう少し詳しく」を参照）。
+  </div>
+
+  <p>(1)→(3)でR²は0.156→0.245と上がりましたが、R²が上がる変数を入れればよいわけではありません。説明変数を足すと、R²は必ず上がるためです。<strong>自由度調整済みR²</strong>は、変数の数を考慮してR²を割り引いたものです。重回帰では、こちらも表に載せることが多くあります。</p>
+  <div class="alert">
+    <strong>R²を上げることを目的に、変数を入れないようにしましょう。</strong><br>
+    どの変数を入れるかは、上で見た「何をそろえればよいか」の考え方で決めます。
+  </div>
+
+  <h3>それでも残る限界</h3>
+  <div class="alert">
+    <strong>データにない要因は、重回帰でもそろえられません。</strong><br>
+    やる気・粘り強さなどは、データになければそろえようがありません。<a class="secref" href="#causality">06 相関と因果</a>の外生性の議論は、そのまま残ります。
+  </div>
+
+  <h3>Rで確認する</h3>
+<div class="codebox">library(tidyverse)
+library(modelr)
+library(modelsummary)
+
+df &lt;- heights |&gt; drop_na(afqt, education)
+m1 &lt;- lm(income ~ education, data = df)
+m2 &lt;- lm(income ~ education + afqt, data = df)
+m3 &lt;- lm(income ~ education + afqt + sex, data = df)
+modelsummary(list(m1, m2, m3))</div>
+
+  <h3 id="omitted-variable-bias">もう少し詳しく：欠落変数バイアス</h3>
+  <div class="note"><div class="note-label">補足</div>この部分は講義では扱いません。卒業研究で結果の限界を書くときに参照してください。</div>
+  <p>抜けた変数がある回帰の係数は、次のように分けられます。</p>
+  <p class="formula">単回帰の係数 ＝ 重回帰の係数 ＋（抜けた変数がYに与える影響）×（抜けた変数とDの関係）</p>
+  <p>記号で書くと、次の式になります。</p>
+  <p class="formula">$$\tilde\beta_1 = \hat\beta_1 + \hat\beta_2 \hat\delta_1$$</p>
+  <table>
+    <tr><th>記号</th><th>意味</th><th>言葉の式での対応</th></tr>
+    <tr><td>\(\tilde\beta_1\)</td><td>\(X\)を入れない回帰の\(D\)の係数</td><td>単回帰の係数</td></tr>
+    <tr><td>\(\hat\beta_1\)</td><td>\(X\)を入れた回帰の\(D\)の係数</td><td>重回帰の係数</td></tr>
+    <tr><td>\(\hat\beta_2\)</td><td>\(X\)を入れた回帰の\(X\)の係数</td><td>抜けた変数がYに与える影響</td></tr>
+    <tr><td>\(\hat\delta_1\)</td><td>\(X\)を\(D\)で回帰したときの\(D\)の係数</td><td>抜けた変数とDの関係</td></tr>
+  </table>
+  <p>能力の例で、数値を確認します。</p>
+  <ul>
+    <li>教育が1年長い人は、<code>afqt</code>が平均6.6点高い（\(\hat\delta_1\)）</li>
+    <li><code>afqt</code>が1点高いと、年収は473ドル高い（\(\hat\beta_2\)）</li>
+    <li>教育1年の違いには、能力の違い 6.6 × 473 ≒ <span class="pick">3,126</span>ドル分が含まれていた（丸める前の値で計算）</li>
+    <li>8,581 ＝ 5,455 ＋ 3,126</li>
+  </ul>
+  <p>抜けた変数があるとき、\(D\)の係数が大きい側・小さい側のどちらにずれるかは、2つの符号の組み合わせで判断できます。</p>
+  <table>
+    <tr><th></th><th>抜けた変数とDの関係：＋</th><th>抜けた変数とDの関係：−</th></tr>
+    <tr><th>抜けた変数がYに与える影響：＋</th><td>Dの係数は<strong>過大</strong></td><td>Dの係数は<strong>過小</strong></td></tr>
+    <tr><th>抜けた変数がYに与える影響：−</th><td>Dの係数は<strong>過小</strong></td><td>Dの係数は<strong>過大</strong></td></tr>
+  </table>
+  <p>同じ符号なら過大、異なる符号なら過小です。</p>
+  <ul>
+    <li><strong>能力の例</strong>：\(Y\)に＋、\(D\)と＋ → 過大（実際に 8,581 &gt; 5,455）</li>
+    <li><strong>性別（女性）の例</strong>：\(Y\)に−、\(D\)と＋ → 過小（実際に 5,455 &lt; 6,021）</li>
+  </ul>
+  <div class="tip">
+    <div class="tip-head">卒論での書き方の例</div>
+    「データにない〇〇は△△と正の相関があり、□□を高めると考えられるため、△△の係数は過大に推定されている可能性がある」
+  </div>
+
+  <h3>もう少し詳しく：多重共線性</h3>
+  <p>説明変数どうしの相関が高い状態を、<strong>多重共線性</strong>と呼びます。多重共線性があると、\(D\)の係数の標準誤差が大きくなり、推定が不安定になります。その結果、\(D\)の係数が有意でなくなったり、モデルによって係数が大きく変わったりすることがあります。ただし、係数そのものに偏りは生じません。</p>
+
+  <h4>そろえる必要がある要因は外さない</h4>
+  <p>\(D\)と相関の高い要因であっても、\(D\)と\(Y\)の両方に影響する要因であれば、\(D\)の係数が有意でなくなったという理由で外してはいけません。外すと、その要因による差が\(D\)の係数に含まれてしまいます（<a href="#omitted-variable-bias" style="color:var(--accent);">もう少し詳しく：欠落変数バイアス</a>）。</p>
+
+  <h4>ほぼ同じものを測っている変数は、選ぶかまとめる</h4>
+  <p>2つの変数がほぼ同じものを測っている場合は、研究の問いに照らしてどちらか一方を選ぶか、1つの指標にまとめます。たとえば、年齢と卒後年数、都道府県データの人口と世帯数などです。</p>
+
+  <h4>VIFについて</h4>
+  <p>多重共線性の程度を表す指標として、<strong>VIF</strong>（分散拡大係数）があります。学部の卒業研究では、通常は報告しなくてかまいません。標準誤差が大きくなっていることは、回帰表から読み取れます。</p>
 
   <a class="back-to-toc" href="#top">↑ トップに戻る</a>
 
