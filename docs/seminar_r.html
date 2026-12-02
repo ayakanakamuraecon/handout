@@ -73,6 +73,9 @@
   /* 補足ボックス（小さめ） */
   .note{background:#fff; border:1px solid var(--line); border-left:3px solid var(--sub); padding:10px 16px; margin:10px 0 22px; font-size:.9em;}
   .note .note-label{font-size:1em; font-weight:700; color:var(--sub); letter-spacing:.05em; margin-bottom:4px;}
+  .note ul{margin:0; padding-left:20px;}
+  .note li{margin-bottom:4px;}
+  .note li:last-child{margin-bottom:0;}
 
   /* 補足ボックス（tip・見出し付き） */
   .tip{background:#fff; border:1px solid var(--line); padding:16px 20px; margin:16px 0 28px;}
@@ -376,6 +379,30 @@ z                 <span class="cmt"># 中身を確認</span></div>
   </div>
   <div class="note"><div class="note-label">補足</div>代入しただけでは何も表示されません。中身を見たいときは、オブジェクト名だけを実行します。</div>
 
+  <h3>関数</h3>
+  <p>関数は、受け取った値に決まった処理をして、結果を返す命令です。「関数名(引数)」の形で書きます。引数は、関数に渡す値や設定のことです。</p>
+  <div class="codebox">sqrt(16)                        <span class="cmt"># 平方根</span>
+round(3.14159)                  <span class="cmt"># 四捨五入して整数にする</span>
+round(3.14159, digits = 2)      <span class="cmt"># 小数第2位まで残す</span>
+x &lt;- sqrt(16)                   <span class="cmt"># 結果をオブジェクトに保存</span>
+x                               <span class="cmt"># 中身を確認</span></div>
+  <div class="resultbox">
+    <div class="rlabel">結果</div>
+    <pre>[1] 4
+[1] 3
+[1] 3.14
+[1] 4</pre>
+  </div>
+  <div class="note"><div class="note-label">補足</div>
+    <ul>
+      <li>引数が複数あるときは、カンマで区切ります。</li>
+      <li><code>digits = 2</code> のように、引数名を指定して設定できます。</li>
+      <li>関数名は大文字と小文字が区別されます。括弧の閉じ忘れに注意してください。</li>
+      <li><code>?round</code> のように入力すると、関数の説明を確認できます。</li>
+      <li>パッケージは、関数などをまとめたものです。</li>
+    </ul>
+  </div>
+
   <h3>ベクトル</h3>
   <p>複数の値をまとめたものをベクトルといいます。<code>c()</code> で作成します。</p>
   <div class="codebox">scores &lt;- c(80, 65, 90, 72, 88)
@@ -441,6 +468,17 @@ ncol(df)</div>
 [1] 234
 [1] 11</pre>
   </div>
+
+  <h3>列を取り出す：$</h3>
+  <p><code>データフレーム名$列名</code> と書くと、データフレームから1つの列（変数）だけを取り出せます。取り出した列はベクトルなので、03で扱った <code>length()</code> や <code>mean()</code> などの関数に渡せます。</p>
+  <div class="codebox">head(df$hwy)      <span class="cmt"># hwy列の先頭6個</span>
+length(df$hwy)    <span class="cmt"># hwy列の要素数</span></div>
+  <div class="resultbox">
+    <div class="rlabel">結果</div>
+    <pre>[1] 29 29 31 30 26 26
+[1] 234</pre>
+  </div>
+  <div class="note"><div class="note-label">補足</div>取り出した列は表の形ではなく、値の並び（ベクトル）です。結果が <code>[1]</code> から始まるのはそのためです。</div>
 
   <h2 id="wrangle"><span class="num">05</span>データの前処理</h2>
 
@@ -690,7 +728,7 @@ mean(aq$Ozone, na.rm = TRUE)        <span class="cmt"># 欠損を除いて平均
   <p>分析の前に、使う変数の平均・ばらつき・最小最大を確認します。</p>
 
   <h3>変数ごとの統計量</h3>
-  <p><code>$</code> を使うと、データフレームから特定の列（変数）だけを取り出せます。</p>
+  <p>04で扱った <code>$</code> で列を取り出し、関数に渡します。</p>
   <div class="codebox">df$hwy              <span class="cmt"># hwy列だけを取り出す</span>
 mean(df$hwy)        <span class="cmt"># 平均</span>
 median(df$hwy)      <span class="cmt"># 中央値</span>
@@ -925,7 +963,7 @@ F-statistic: 329.9 on 1 and 232 DF,  p-value: &lt; 2.2e-16</pre>
       <li><code>R-squared</code> — モデルの当てはまりの良さ（0〜1）</li>
     </ul>
   </div>
-  <p style="font-size:13.5px;">詳しい解釈は<a href="seminar_bunseki.html" style="color:var(--accent);">「分析と解釈」のページ</a>を参照してください。</p>
+  <p style="font-size:13.5px;">結果の読み方の詳しい説明は<a href="seminar_tokei.html#data-regression" style="color:var(--accent);">「統計の基礎」の回帰分析の節</a>を、結果から何が言えるかを考えるときは<a href="seminar_bunseki.html" style="color:var(--accent);">「分析と解釈」のページ</a>を参照してください。</p>
 
   <h3>予測値を計算する</h3>
   <p>推定した回帰式 <code>hwy_hat = 35.70 − 3.53 × displ</code> に、たとえば <code>displ = 2.0</code> を代入すると、手計算では次のようになります。</p>
