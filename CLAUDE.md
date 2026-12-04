@@ -13,3 +13,15 @@
 - 新規ページを作る際は、既存の`seminar_*.html`（特に`seminar_kiso.html`のトーン、`seminar_r.html`のパーツ一式：callout/note/tip/alert/codebox/resultbox/compare/steps等）からCSSとコーディング規約をそのまま踏襲する。
 - `<head>`には`<meta charset>` → viewportメタタグ → `<link rel="icon" href="favicon.svg" type="image/svg+xml">`（タブアイコン、2026-10-08追加）の順で入れる。`favicon.svg`（ルート直下、`#2e5476`の円＋白い角帽シルエット）を既存ページからコピーする形で踏襲すれば自動的に引き継がれる。なお`labor_*.qmd`/`dataintro_*.qmd`等のQuarto生成ページは`_quarto.yml`の`website.favicon`で全ページに一括適用されるため、個別対応は不要。
 - Rコード・練習用データ（`mpg`等）を扱う場合は、`seminar_r.html`の記述と数値・出力を完全に一致させる。
+
+## seminar_tokei.html・seminar_r.html・seminar_bunseki.html の章の書き方
+
+- 章は`.page`直下の`<h2 id="..."><span class="num">NN</span>タイトル</h2>`で区切る。目次・章の切り替え・「前の章／次の章」は末尾のscriptがh2から自動生成するので、手で書かない。「↑ トップに戻る」は置かない。
+- 見出しが「もう少し詳しく」で始まる節は、次のh3の直前（次のh3がなければ章の末尾）までを次の形で包む。idが必要な場合はh3に付ける。
+
+```html
+  <details class="more">
+  <summary><h3>もう少し詳しく：〇〇</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
+  ...
+  </details>
+```

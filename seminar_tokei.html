@@ -189,14 +189,42 @@ document.addEventListener("DOMContentLoaded", function() {
   .toc-return{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--sub);}
   .toc-return a{color:var(--accent); text-decoration:none;}
 
-  .back-to-toc{
-    display:inline-block;
-    margin:18px 0 0;
-    font-size:12.5px;
-    color:var(--sub);
-    text-decoration:none;
+  /* 1章ずつ表示（章の区切り・目次・移動ボタンは末尾のscriptが生成する） */
+  .chapter[hidden]{display:none;}
+  .jumpnav{margin-bottom:8px;}
+  .jumpnav a.current{color:#fff; background:var(--accent); border-color:var(--accent); font-weight:700;}
+  .view-toggle-row{text-align:right; margin:0 0 24px;}
+  .view-toggle{font:inherit; font-size:12.5px; color:var(--sub); background:#fff; border:1px solid var(--line); border-radius:4px; padding:3px 12px; cursor:pointer;}
+  .view-toggle:hover{background:var(--accent-soft);}
+  .chap-pos{font-size:12.5px; color:var(--sub); text-align:right; margin-top:16px;}
+  body:not(.show-all) .chapter > h2{margin-top:8px;}
+  .chap-nav{display:flex; justify-content:space-between; gap:12px; margin:48px 0 0;}
+  .chap-nav a{flex:0 1 48%; text-decoration:none; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:4px; padding:10px 16px;}
+  .chap-nav a:hover{background:var(--accent-soft);}
+  .chap-nav a.next{margin-left:auto; text-align:right;}
+  .chap-nav .dir{display:block; font-size:12.5px; color:var(--accent); font-weight:700;}
+  .side-arrow{position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--accent); font-size:20px; display:flex; align-items:center; justify-content:center; text-decoration:none; z-index:10;}
+  .side-arrow:hover{background:var(--accent-soft);}
+  .side-arrow.prev{left:16px;}
+  .side-arrow.next{right:16px;}
+  .side-arrow[hidden]{display:none;}
+  body.show-all .chap-pos, body.show-all .chap-nav, body.show-all .side-arrow{display:none;}
+
+  /* 「もう少し詳しく」の折りたたみ */
+  details.more{margin:28px 0 12px;}
+  details.more > summary{display:flex; align-items:center; gap:10px; list-style:none; cursor:pointer; background:#fff; border:1px solid var(--line); border-radius:4px; padding:10px 16px;}
+  details.more > summary::-webkit-details-marker{display:none;}
+  details.more > summary::before{content:"＋"; color:var(--accent); font-weight:700;}
+  details.more[open] > summary::before{content:"−";}
+  details.more > summary:hover{background:var(--accent-soft);}
+  details.more > summary h3{margin:0; scroll-margin-top:24px;}
+  details.more > summary .more-hint{margin-left:auto; font-size:12px; color:var(--sub); text-align:right;}
+  details.more[open] > summary{margin-bottom:16px;}
+  h3[id]{scroll-margin-top:24px;}
+
+  @media (max-width:1060px){
+    .side-arrow{display:none;}
   }
-  .back-to-toc:hover{color:var(--accent);}
 
   @media (max-width:700px){
     .compare{flex-direction:column;}
@@ -210,16 +238,7 @@ document.addEventListener("DOMContentLoaded", function() {
   <h1>統計の基礎</h1>
   <p class="lead">データを分析するうえで前提となる、統計の基礎知識をまとめています。</p>
 
-  <nav class="jumpnav" id="top">
-    <a href="#about">この資料について</a>
-    <a href="#data-variable">データと変数</a>
-    <a href="#data-quality">データの質</a>
-    <a href="#data-summary">データを要約する</a>
-    <a href="#data-graph">データのグラフ化</a>
-    <a href="#data-regression">回帰分析の考え方・結果の読み方</a>
-    <a href="#causality">相関と因果</a>
-    <a href="#multiple-regression">重回帰分析</a>
-  </nav>
+  <nav class="jumpnav" id="top"></nav>
 
   <h2 id="about"><span class="num">00</span>この資料について</h2>
 
@@ -254,8 +273,6 @@ document.addEventListener("DOMContentLoaded", function() {
       <li><strong>目標2（一部から全体を知ろうとすること）</strong>は、05のp値の解釈で最初に本格的に登場し、今後のセクションでさらに扱います。</li>
     </ul>
   </div>
-
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
 
   <h2 id="data-variable"><span class="num">01</span>データと変数</h2>
 
@@ -324,8 +341,6 @@ document.addEventListener("DOMContentLoaded", function() {
   </ul>
   <div class="note"><div class="note-label">補足</div><code>head(df)</code> の出力では、列名の下に<code>&lt;chr&gt;</code>・<code>&lt;dbl&gt;</code>・<code>&lt;int&gt;</code>といった型が表示されます。<code>&lt;chr&gt;</code>（文字列）の列はおおむね質的変数、<code>&lt;dbl&gt;</code>・<code>&lt;int&gt;</code>（数値）の列はおおむね量的変数に対応しますが、<code>cyl</code>のように数値型でも実質的にはカテゴリとして扱いたい変数もあるため、型だけで機械的に判断せず、その変数が何を表しているかを確認することが大切です。</div>
 
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
-
   <h2 id="data-quality"><span class="num">02</span>データの質</h2>
 
   <div class="callout">
@@ -381,8 +396,6 @@ document.addEventListener("DOMContentLoaded", function() {
     <li><code>is.na(df$var)</code> — 変数<code>var</code>の各値が欠損かどうかを確認</li>
     <li><code>colSums(is.na(df))</code> — 各変数の欠損値の数をまとめて確認</li>
   </ul>
-
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
 
   <h2 id="data-summary"><span class="num">03</span>データを要約する</h2>
 
@@ -536,8 +549,6 @@ document.addEventListener("DOMContentLoaded", function() {
     <li><code>summary(df)</code> — 代表値・最小最大などをまとめて確認</li>
   </ul>
 
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
-
   <h2 id="data-graph"><span class="num">04</span>データのグラフ化</h2>
 
   <div class="callout">
@@ -656,8 +667,6 @@ document.addEventListener("DOMContentLoaded", function() {
     <li><code>geom_line()</code> — 折れ線グラフ</li>
   </ul>
 
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
-
   <h2 id="data-regression"><span class="num">05</span>回帰分析の考え方・結果の読み方</h2>
 
   <div class="callout">
@@ -761,8 +770,6 @@ document.addEventListener("DOMContentLoaded", function() {
     <li><code>predict(model)</code> — 推定に使ったデータの各行について、Yの予測値を計算</li>
   </ul>
   <div class="note"><div class="note-label">補足</div>手元のデータにない新しい値で予測したいときは、<code>predict(model, newdata = data.frame(X = ...))</code> のように<code>newdata</code>を指定します。</div>
-
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
 
   <h2 id="causality"><span class="num">06</span>相関と因果</h2>
 
@@ -873,11 +880,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
   <h3>卒論で書くときの注意</h3>
   <div class="alert">
-    因果関係を示せていない分析で、「<strong>効果がある</strong>」「<strong>〜が〜を高める</strong>」と書かないようにしましょう。表現の使い分けは、<a href="seminar_bunseki.html" style="color:var(--accent);">分析と解釈</a>を参照してください。
+    因果関係を示せていない分析で、「<strong>効果がある</strong>」「<strong>〜が〜を高める</strong>」と書かないようにしましょう。表現の使い分けは、<a href="seminar_bunseki.html" style="color:var(--accent);">分析の進め方</a>を参照してください。
   </div>
 
-  <h3>もう少し詳しく：Rubinの因果モデルと因果効果の定義</h3>
-  <div class="note"><div class="note-label">補足</div>この部分は講義では扱いません。卒業研究で因果について書くときに参照してください。</div>
+  <details class="more">
+  <summary><h3>もう少し詳しく：Rubinの因果モデルと因果効果の定義</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
+  <div class="note"><div class="note-label">補足</div>卒業研究で因果について書くときに参照してください。</div>
 
   <h4>潜在的アウトカム</h4>
   <p>本文で定義した介入・介入群・統制群を、記号で表します。</p>
@@ -951,6 +959,7 @@ document.addEventListener("DOMContentLoaded", function() {
     <li>Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. <em>Journal of Educational Psychology, 66</em>(5), 688–701.</li>
     <li>Holland, P. W. (1986). Statistics and causal inference. <em>Journal of the American Statistical Association, 81</em>(396), 945–960.</li>
   </ul>
+  </details>
 
   <h3>Rで確認する</h3>
 <div class="codebox">library(tidyverse)
@@ -959,8 +968,6 @@ library(modelr)
 heights |&gt; group_by(sex) |&gt; summarise(height = mean(height), income = mean(income))
 lm(income ~ height, data = heights)
 lm(income ~ education, data = heights)</div>
-
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
 
   <h2 id="multiple-regression"><span class="num">07</span>重回帰分析</h2>
 
@@ -1031,7 +1038,7 @@ lm(income ~ education, data = heights)</div>
   <p>性別のような質的変数を回帰に入れる方法（ダミー変数）の詳細は、<a class="secref" href="#variables">08 変数の作り方</a>で扱います。係数が上がるか下がるかは、加えた変数が\(D\)や\(Y\)とどう関係しているかで決まります。</p>
   <div class="note"><div class="note-label">補足：観測数をそろえる</div><code>afqt</code>には欠損があるため、(1)を全データで推定すると、係数は8,459、N = 6,996となります。モデルどうしを比べるときは、すべてのモデルで同じ観測を使います。</div>
 
-  <p>このように複数のモデルを並べた表を<strong>回帰表</strong>と呼びます。列がモデル、行が変数で、各セルは係数です。実際の表では、係数の下の括弧内に標準誤差が入ります（意味は<a class="secref" href="#uncertainty">09 推定の不確かさ</a>で扱います）。表の下部には、N（観測数）とR²を載せます。表の書き方や報告の作法は、<a href="seminar_bunseki.html" style="color:var(--accent);">分析と解釈</a>を参照してください。</p>
+  <p>このように複数のモデルを並べた表を<strong>回帰表</strong>と呼びます。列がモデル、行が変数で、各セルは係数です。実際の表では、係数の下の括弧内に標準誤差が入ります（意味は<a class="secref" href="#uncertainty">09 推定の不確かさ</a>で扱います）。表の下部には、N（観測数）とR²を載せます。表の書き方や報告の作法は、<a href="seminar_bunseki.html" style="color:var(--accent);">分析の進め方</a>を参照してください。</p>
 
   <h3>何をそろえればよいか</h3>
   <ul>
@@ -1067,8 +1074,9 @@ m2 &lt;- lm(income ~ education + afqt, data = df)
 m3 &lt;- lm(income ~ education + afqt + sex, data = df)
 modelsummary(list(m1, m2, m3))</div>
 
-  <h3 id="omitted-variable-bias">もう少し詳しく：欠落変数バイアス</h3>
-  <div class="note"><div class="note-label">補足</div>この部分は講義では扱いません。卒業研究で結果の限界を書くときに参照してください。</div>
+  <details class="more">
+  <summary><h3 id="omitted-variable-bias">もう少し詳しく：欠落変数バイアス</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
+  <div class="note"><div class="note-label">補足</div>卒業研究で結果の限界を書くときに参照してください。</div>
   <p>抜けた変数がある回帰の係数は、次のように分けられます。</p>
   <p class="formula">単回帰の係数 ＝ 重回帰の係数 ＋（抜けた変数がYに与える影響）×（抜けた変数とDの関係）</p>
   <p>記号で書くと、次の式になります。</p>
@@ -1102,8 +1110,10 @@ modelsummary(list(m1, m2, m3))</div>
     <div class="tip-head">卒論での書き方の例</div>
     「データにない〇〇は△△と正の相関があり、□□を高めると考えられるため、△△の係数は過大に推定されている可能性がある」
   </div>
+  </details>
 
-  <h3>もう少し詳しく：多重共線性</h3>
+  <details class="more">
+  <summary><h3>もう少し詳しく：多重共線性</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
   <p>説明変数どうしの相関が高い状態を、<strong>多重共線性</strong>と呼びます。多重共線性があると、\(D\)の係数の標準誤差が大きくなり、推定が不安定になります。その結果、\(D\)の係数が有意でなくなったり、モデルによって係数が大きく変わったりすることがあります。ただし、係数そのものに偏りは生じません。</p>
 
   <h4>そろえる必要がある要因は外さない</h4>
@@ -1114,16 +1124,173 @@ modelsummary(list(m1, m2, m3))</div>
 
   <h4>VIFについて</h4>
   <p>多重共線性の程度を表す指標として、<strong>VIF</strong>（分散拡大係数）があります。学部の卒業研究では、通常は報告しなくてかまいません。標準誤差が大きくなっていることは、回帰表から読み取れます。</p>
+  </details>
 
-  <a class="back-to-toc" href="#top">↑ トップに戻る</a>
+  <h2 id="variables"><span class="num">08</span>変数の作り方</h2>
+
+  <div class="callout">
+    回帰に入れる変数は、数値をそのまま使うだけでなく、分析の目的に合わせて変換することがあります。この章では、カテゴリを表す変数を回帰に入れる<strong>ダミー変数</strong>と、右に裾の長い変数を扱う<strong>対数</strong>を取り上げます。データは、<a class="secref" href="#multiple-regression">07 重回帰分析</a>と同じ<code>modelr</code>の<code>heights</code>です。
+  </div>
+
+  <h3>ダミー変数とは</h3>
+  <p>ある条件に当てはまれば1、当てはまらなければ0をとる変数を<strong>ダミー変数</strong>と呼びます。たとえば性別（<code>sex</code>）から、「女性なら1、男性なら0」の変数<code>female</code>を作ります。</p>
+  <table>
+    <tr><th>人</th><th><code>sex</code></th><th><code>female</code></th></tr>
+    <tr><td>Aさん</td><td>male</td><td>0</td></tr>
+    <tr><td>Bさん</td><td>female</td><td>1</td></tr>
+    <tr><td>Cさん</td><td>female</td><td>1</td></tr>
+    <tr><td>Dさん</td><td>male</td><td>0</td></tr>
+    <tr><td>Eさん</td><td>female</td><td>1</td></tr>
+  </table>
+  <p class="table-caption">説明のための例</p>
+  <p>0の側（ここでは男性）を<strong>基準カテゴリ</strong>と呼びます。</p>
+
+  <h3>ダミー変数の係数の読み方</h3>
+  <p><code>lm(income ~ sex)</code>の結果と、男女別の平均年収を並べます。</p>
+  <table>
+    <tr><th>回帰の結果</th><th>値</th></tr>
+    <tr><td>切片</td><td>53,510</td></tr>
+    <tr><td>女性の係数</td><td>−23,922</td></tr>
+  </table>
+  <table>
+    <tr><th>性別</th><th>平均年収（ドル）</th></tr>
+    <tr><td>男性</td><td>53,510</td></tr>
+    <tr><td>女性</td><td>29,588</td></tr>
+  </table>
+  <ul>
+    <li><strong>切片</strong>は、基準カテゴリ（男性）の平均です（<span class="pick">53,510</span>）。</li>
+    <li><strong>女性の係数</strong>は、女性と男性の平均の差です（29,588 − 53,510 ＝ <span class="pick">−23,922</span>）。</li>
+  </ul>
+  <svg class="diagram" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" style="max-width:520px; margin-left:auto; margin-right:auto;" role="img" aria-label="男性と女性の平均年収を示す棒グラフ。女性の平均は男性より23,922ドル低く、この差が女性の係数">
+    <line x1="60" y1="230" x2="400" y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <line x1="60" y1="15"  x2="60"  y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <text x="24" y="122" text-anchor="middle" transform="rotate(-90 24 122)" style="font-size:13px; fill:var(--ink)">平均年収（ドル）</text>
+    <text x="53" y="234" text-anchor="end" style="font-size:11px; fill:var(--sub)">0</text>
+    <text x="130" y="250" text-anchor="middle" style="font-size:13px; fill:var(--ink)">男性</text>
+    <text x="300" y="250" text-anchor="middle" style="font-size:13px; fill:var(--ink)">女性</text>
+    <line x1="130" y1="42.7" x2="330" y2="42.7" style="stroke:var(--sub); stroke-width:1; stroke-dasharray:5 4"/>
+    <rect x="100" y="42.7"  width="60" height="187.3" style="fill:var(--accent)"/>
+    <rect x="270" y="126.4" width="60" height="103.6" style="fill:var(--accent)"/>
+    <text x="130" y="32" text-anchor="middle" style="font-size:12px; fill:var(--ink)">53,510（＝切片）</text>
+    <text x="300" y="145" text-anchor="middle" style="font-size:12px; fill:#fff">29,588</text>
+    <line x1="300" y1="45" x2="300" y2="118" style="stroke:var(--bad); stroke-width:2"/>
+    <polygon points="300,124 295,114 305,114" style="fill:var(--bad)"/>
+    <text x="292" y="82" text-anchor="end" style="font-size:12.5px; font-weight:700; fill:var(--bad)">女性の係数 −23,922</text>
+  </svg>
+
+  <p>他の変数と一緒に入れることもできます。<code>lm(income ~ education + sex)</code>では、女性の係数は<span class="pick">−26,769</span>です。これは「<strong>教育年数が同じ男女で比べたときの差</strong>」と読みます（<a class="secref" href="#multiple-regression">07 重回帰分析</a>の読み方と同じです）。</p>
+  <div class="note"><div class="note-label">補足：Rでの扱い</div>
+    <ul>
+      <li><code>lm()</code>は、文字列やfactorの列を自動でダミー変数に変換します。</li>
+      <li>文字列の場合、基準カテゴリはアルファベット順で先頭のものになります。factorの場合は、最初の水準が基準になります。</li>
+      <li>年や都道府県コードのように数値で記録されたカテゴリは、自動では変換されず、量的変数として扱われます。<code>factor()</code>でカテゴリとして扱います（例：<code>lm(Y ~ X + factor(year), data = df)</code>。係数名<code>factor(year)2008</code>は、基準の年と比べた2008年の差を表します）。</li>
+    </ul>
+  </div>
+
+  <h3>3つ以上のカテゴリがある場合</h3>
+  <p>婚姻状態（<code>marital</code>）は、single・married・separated・divorced・widowed の5カテゴリです。この場合は、4つのダミー変数を作ります。</p>
+  <table>
+    <tr><th><code>marital</code></th><th><code>married</code></th><th><code>separated</code></th><th><code>divorced</code></th><th><code>widowed</code></th></tr>
+    <tr><td>single</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>married</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>separated</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>divorced</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>widowed</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+  </table>
+  <p class="table-caption">説明のための例（各カテゴリ1人ずつ）</p>
+  <p>カテゴリが\(n\)個のとき、ダミー変数は\(n-1\)個作ります。ダミー変数を作らなかったカテゴリ（ここではsingle）が基準カテゴリになります。</p>
+  <div class="alert">
+    <strong>3つ以上のカテゴリを、1つの列に0, 1, 2, 3, 4…と番号を振って回帰に入れてはいけません。</strong><br>
+    そうすると、「番号が1つ大きいと年収が○ドル高い」という意味のない読み方になります（<a class="secref" href="#data-variable">01 データと変数</a>の「よくある誤り」を参照）。
+  </div>
+  <p><code>lm(income ~ marital)</code>の係数と、各カテゴリの平均年収を並べます。</p>
+  <table>
+    <tr><th>カテゴリ</th><th>平均年収</th><th>係数（基準：single）</th></tr>
+    <tr><td>single</td><td>26,720</td><td>（基準）</td></tr>
+    <tr><td>married</td><td>51,274</td><td>+24,554</td></tr>
+    <tr><td>separated</td><td>21,276</td><td>−5,443</td></tr>
+    <tr><td>divorced</td><td>33,441</td><td>+6,722</td></tr>
+    <tr><td>widowed</td><td>24,262</td><td>−2,458</td></tr>
+  </table>
+  <p class="table-caption">単位はドル。係数は丸める前の値で計算。</p>
+  <p>各係数は、「<strong>基準（single）の平均との差</strong>」です。</p>
+  <p>基準は変えられます。<code>relevel(marital, ref = "married")</code>でmarriedを基準にすると、係数はすべて変わります（singleの係数は<span class="pick">−24,554</span>など）が、各カテゴリの平均は変わりません。基準は、研究の問いにとって比べやすいカテゴリを選びます。</p>
+  <div class="note"><div class="note-label">補足</div><code>relevel()</code>はfactorにしか使えません。文字列の列は、先に<code>factor()</code>で変換します。</div>
+
+  <h3>対数</h3>
+  <h4>なぜ対数をとるのか</h4>
+  <ul>
+    <li>年収は、右に裾の長い分布をしています（<a class="secref" href="#data-summary">03 データを要約する</a>の所得分布の図）。</li>
+    <li>同じ「1万ドルの差」でも、年収2万ドルの人と20万ドルの人とでは意味が違います。差を%で見る方が自然な場合があります。</li>
+  </ul>
+  <h4>水準と対数の比較</h4>
+  <p><code>income</code>が0より大きい人（N = 5,264）で、2つのモデルを推定します。</p>
+  <table>
+    <tr><th>被説明変数</th><th><code>income</code></th><th><code>log(income)</code></th></tr>
+    <tr><td><code>education</code></td><td>8,544</td><td>0.142</td></tr>
+  </table>
+  <ul>
+    <li><strong>水準</strong>：教育年数が1年長いと、年収が平均的に<span class="pick">8,544</span>ドル高い</li>
+    <li><strong>対数</strong>：教育年数が1年長いと、年収が平均的に約<span class="pick">14%</span>高い（係数 × 100 ≒ %）</li>
+  </ul>
+  <div class="note"><div class="note-label">補足</div>全データで推定した水準のモデル（N = 6,996）の係数は8,459です（<a class="secref" href="#causality">06 相関と因果</a>・<a class="secref" href="#multiple-regression">07 重回帰分析</a>で使った値）。今回のモデル（N = 5,264）の8,544との差は、<code>income</code>が0の人を除いて、分析対象が変わったことによります。</div>
+  <div class="alert">
+    <strong>0を含む変数に注意：log(0) は計算できません。</strong><br>
+    <code>heights</code>では<code>income</code>が0の人が1,740人（約25%）いて、対数をとると分析から外れます。分析対象が「所得のある人」に変わることを、論文では明記します。
+  </div>
+
+  <h3>Rで確認する</h3>
+<div class="codebox">library(tidyverse)
+library(modelr)
+library(modelsummary)
+
+lm(income ~ sex, data = heights)
+lm(income ~ marital, data = heights)
+heights2 &lt;- heights |&gt; mutate(marital = relevel(marital, ref = "married"))
+lm(income ~ marital, data = heights2)
+
+pos &lt;- heights |&gt; filter(income &gt; 0)
+m_level &lt;- lm(income ~ education, data = pos)
+m_log   &lt;- lm(log(income) ~ education, data = pos)
+modelsummary(list(m_level, m_log))</div>
+
+  <details class="more">
+  <summary><h3>もう少し詳しく：対数の読み方</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
+  <div class="note"><div class="note-label">補足</div>卒業研究で対数を使うときに参照してください。</div>
+  <h4>4つの組み合わせの読み方</h4>
+  <table>
+    <tr><th>Y</th><th>X</th><th>係数βの読み方</th></tr>
+    <tr><td>水準</td><td>水準</td><td>Xが1増えると、Yがβ増える</td></tr>
+    <tr><td>対数</td><td>水準</td><td>Xが1増えると、Yが約100β%増える</td></tr>
+    <tr><td>水準</td><td>対数</td><td>Xが1%増えると、Yがβ/100増える</td></tr>
+    <tr><td>対数</td><td>対数</td><td>Xが1%増えると、Yがβ%増える（<strong>弾力性</strong>）</td></tr>
+  </table>
+  <h4>「係数 × 100 ≒ %」は変化率の近似</h4>
+  <p>対数の差は、比を表します。</p>
+  <p class="formula">$$\log Y_1 - \log Y_0 = \log\frac{Y_1}{Y_0} = \beta \quad\Longrightarrow\quad \frac{Y_1}{Y_0} = \exp(\beta)$$</p>
+  <p>したがって、変化率は正確には次の式になります。</p>
+  <p class="formula">$$(\exp(\beta) - 1) \times 100\ \%$$</p>
+  <p>\(\beta\)が小さいときは\(\exp(\beta) - 1 \approx \beta\)なので、係数 × 100 で読めます。</p>
+  <p>たとえば、教育の係数 0.142 は、正確には<span class="pick">15.3%</span>です。</p>
+  <p>係数の絶対値が大きいときは、正確な式を使います。</p>
+  <h4>0を含む変数</h4>
+  <p>\(\log(Y + 1)\)とする方法もありますが、係数を%として読めなくなります。</p>
+  </details>
+
+  <details class="more">
+  <summary><h3>もう少し詳しく：ダミー変数を\(n-1\)個にする理由</h3><span class="more-hint">講義では扱いません・クリックで開く</span></summary>
+  <p>singleの人は4つのダミー変数がすべて0なので、singleかどうかは4列から分かります。</p>
+  <p>ここにsingleのダミー変数を加えると、5列の合計は誰でも必ず1になり、切片（全員に共通の1）と同じ情報になってしまいます。</p>
+  <p>同じ情報が重なると、差をどちらに割り振るかが決まらず、係数が計算できません（<a class="secref" href="#multiple-regression">07 重回帰分析</a>の多重共線性の極端な場合です）。</p>
+  <p>Rで、すべてのカテゴリのダミー変数を自分で作って入れると、1つの係数が<code>NA</code>になります。</p>
+  </details>
 
   <div class="toc-return">
     <nav class="related-nav">
       <a href="seminar_kiso.html">研究と論文の基礎</a>
       <a href="seminar_hajimekata.html">研究の始め方</a>
       <a href="seminar_bunken.html">文献の探し方</a>
-      <a href="seminar_data.html">データの準備</a>
-      <a href="seminar_bunseki.html">分析と解釈</a>
+      <a href="seminar_bunseki.html">分析の進め方</a>
       <a href="seminar_happyo.html">発表</a>
       <a href="seminar_tokei.html" class="current">統計の基礎</a>
       <a href="seminar_r.html">R</a>
@@ -1131,5 +1298,168 @@ modelsummary(list(m1, m2, m3))</div>
     <a href="https://wakayamauniv.sharepoint.com/:u:/r/sites/a_2025339_Grp/SitePages/%E3%82%BC%E3%83%9F%E8%B3%87%E6%96%99.aspx?d=w681d14a42e1340cc9b17175e1b9c1ab5&csf=1&web=1&e=Igjvxt" target="_blank" rel="noopener">← 目次に戻る</a>
   </div>
 </div>
+<script>
+// 1章ずつ表示。h2（.page直下）から次のh2の直前までを1章として扱う
+(function(){
+  var page = document.querySelector('.page');
+  var nav = document.getElementById('top');
+  var chapters = [];
+  var current = null;
+
+  Array.prototype.slice.call(page.children).forEach(function(el){
+    if (el.classList.contains('toc-return')) { current = null; return; }
+    if (el.tagName === 'H2') {
+      var num = el.querySelector('.num');
+      var numText = num ? num.textContent.trim() : '';
+      var title = el.textContent.trim().slice(numText.length).trim();
+      current = {id: el.id, label: (numText + ' ' + title).trim(), box: document.createElement('section')};
+      current.box.className = 'chapter';
+      page.insertBefore(current.box, el);
+      chapters.push(current);
+    }
+    if (current) current.box.appendChild(el);
+  });
+  if (!chapters.length) return;
+
+  function link(cls, href, label){
+    var a = document.createElement('a');
+    a.className = cls;
+    a.href = '#' + href;
+    if (label) a.setAttribute('aria-label', label);
+    return a;
+  }
+
+  chapters.forEach(function(ch, i){
+    ch.navLink = link('', ch.id);
+    ch.navLink.textContent = ch.label;
+    nav.appendChild(ch.navLink);
+
+    var pos = document.createElement('div');
+    pos.className = 'chap-pos';
+    pos.textContent = (i + 1) + ' / ' + chapters.length;
+    ch.box.insertBefore(pos, ch.box.firstChild);
+
+    var foot = document.createElement('nav');
+    foot.className = 'chap-nav';
+    [[i - 1, 'prev', '← 前の章'], [i + 1, 'next', '次の章 →']].forEach(function(d){
+      var other = chapters[d[0]];
+      if (!other) return;
+      var a = link(d[1], other.id);
+      var dir = document.createElement('span');
+      dir.className = 'dir';
+      dir.textContent = d[2];
+      a.appendChild(dir);
+      a.appendChild(document.createTextNode(other.label));
+      foot.appendChild(a);
+    });
+    ch.box.appendChild(foot);
+  });
+
+  var prevArrow = link('side-arrow prev', '', '前の章');
+  var nextArrow = link('side-arrow next', '', '次の章');
+  prevArrow.textContent = '←';
+  nextArrow.textContent = '→';
+  document.body.appendChild(prevArrow);
+  document.body.appendChild(nextArrow);
+
+  var row = document.createElement('div');
+  row.className = 'view-toggle-row';
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'view-toggle';
+  row.appendChild(toggle);
+  nav.parentNode.insertBefore(row, nav.nextSibling);
+
+  var index = 0;
+  var showAll = false;
+
+  function render(){
+    document.body.classList.toggle('show-all', showAll);
+    chapters.forEach(function(ch, i){
+      ch.box.hidden = !showAll && i !== index;
+      ch.navLink.classList.toggle('current', i === index);
+    });
+    prevArrow.hidden = index === 0;
+    nextArrow.hidden = index === chapters.length - 1;
+    if (index > 0) prevArrow.href = '#' + chapters[index - 1].id;
+    if (index < chapters.length - 1) nextArrow.href = '#' + chapters[index + 1].id;
+    toggle.textContent = showAll ? '1章ずつ表示に戻す' : '全章を表示（検索・印刷用）';
+  }
+
+  // 戻る・進むで元の位置に戻れるように、見ていた章・位置・開いた折りたたみを履歴に記録する
+  var timer = null;
+  var ready = false;
+  function save(){
+    clearTimeout(timer);
+    if (!ready) return;
+    var open = [];
+    Array.prototype.forEach.call(page.querySelectorAll('details'), function(d, i){ if (d.open) open.push(i); });
+    try { history.replaceState({i: index, y: window.scrollY, all: showAll, open: open}, ''); } catch (e) {}
+  }
+  function saveLater(){ clearTimeout(timer); timer = setTimeout(save, 150); }
+  function restore(s){
+    index = s.i;
+    showAll = s.all;
+    render();
+    Array.prototype.forEach.call(page.querySelectorAll('details'), function(d, i){ d.open = s.open.indexOf(i) >= 0; });
+    window.scrollTo(0, s.y);
+  }
+
+  // URLの#に合わせて章を開き、スクロールする
+  function route(initial){
+    var s = history.state;
+    if (s && typeof s.y === 'number') { restore(s); return; }
+    var id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var target = id && id !== 'top' ? document.getElementById(id) : null;
+    var found = -1;
+    if (target) {
+      chapters.forEach(function(ch, i){ if (ch.box.contains(target)) found = i; });
+    }
+    if (found < 0) {
+      // 未作成の章などへのリンクでは、表示中の章を変えない
+      if (!id || id === 'top' || initial) { index = 0; render(); window.scrollTo(0, 0); }
+      return;
+    }
+    index = found;
+    render();
+    for (var d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (target.tagName === 'H2' && !showAll) window.scrollTo(0, 0);
+    else target.scrollIntoView();
+  }
+
+  toggle.addEventListener('click', function(){ showAll = !showAll; render(); save(); });
+  window.addEventListener('popstate', function(){
+    clearTimeout(timer);
+    if (history.state) route(false);
+    else setTimeout(function(){ route(false); }, 0); // 新しい移動は、ブラウザ標準のスクロールの後で位置を決める
+  });
+  window.addEventListener('scroll', saveLater, {passive: true});
+  page.addEventListener('toggle', saveLater, true);
+  window.addEventListener('pagehide', save);
+  // リンクで移動する直前の位置を記録する
+  document.addEventListener('click', function(e){ if (e.target.closest('a[href]')) save(); }, true);
+  // 同じ#へのリンクをもう一度押した場合はhashchangeが起きないため、ここで処理する
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); history.replaceState(null, ''); route(false); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (showAll || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    var next = e.key === 'ArrowLeft' ? index - 1 : e.key === 'ArrowRight' ? index + 1 : -1;
+    if (next < 0 || next >= chapters.length) return;
+    e.preventDefault();
+    save();
+    location.hash = chapters[next].id;
+  });
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  render();
+  // 数式の描画（DOMContentLoaded）の後でスクロール位置を決める
+  document.addEventListener('DOMContentLoaded', function(){ route(true); });
+  window.addEventListener('load', function(){ setTimeout(function(){ route(true); ready = true; }, 0); });
+})();
+</script>
 </body>
 </html>

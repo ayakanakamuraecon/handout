@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>分析と解釈</title>
+<title>分析の進め方</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] } };
 </script>
@@ -39,7 +39,7 @@
     color:var(--sub); font-size:15px; margin:0 0 40px;
     padding-bottom:32px; border-bottom:1px solid var(--line);
   }
-  h2{font-size:22px; margin:64px 0 20px; display:flex; align-items:baseline; gap:12px;}
+  h2{font-size:22px; margin:64px 0 20px; display:flex; align-items:baseline; gap:12px; scroll-margin-top:24px;}
   h2 .num{
     font-size:14px; color:var(--accent); font-weight:700;
     border:1px solid var(--accent); border-radius:999px;
@@ -57,13 +57,13 @@
 
   .callout{
     background:var(--accent-soft); border-left:4px solid var(--accent);
-    padding:18px 22px; border-radius:2px; margin:20px 0 28px; font-size:15px;
+    padding:18px 22px; border-radius:2px; margin:20px 0 28px; font-size:1em;
   }
   .callout ul{margin:10px 0 0; padding-left:20px;}
   .callout li{margin-bottom:4px;}
 
   .compare{display:flex; flex-wrap:wrap; gap:16px; margin:20px 0 28px;}
-  .compare-box{flex:1 1 260px; border-radius:4px; padding:18px 22px; font-size:14.5px;}
+  .compare-box{flex:1 1 260px; border-radius:4px; padding:18px 22px; font-size:1em;}
   .compare-box.good{background:var(--good-soft); border:1px solid var(--good-line);}
   .compare-box.bad{background:var(--bad-soft); border:1px solid var(--bad-line);}
   .compare-box .tag{font-weight:700; font-size:15px; margin-bottom:12px; display:block;}
@@ -73,7 +73,7 @@
   .compare-box li{margin-bottom:4px;}
 
   .checklist{background:#fff; border:1px solid var(--line); padding:18px 22px; margin:16px 0 28px;}
-  .checklist div{display:flex; gap:10px; padding:6px 0; font-size:14.5px;}
+  .checklist div{display:flex; gap:10px; padding:6px 0; font-size:1em;}
   .checklist div::before{content:"✓"; color:var(--good); font-weight:700;}
 
   .steps{display:flex; flex-direction:column; margin:20px 0 28px;}
@@ -86,7 +86,7 @@
     border-radius:50%; display:flex; align-items:center; justify-content:center;
     font-size:14px; font-weight:700;
   }
-  .step .txt{font-size:15px; color:var(--ink);}
+  .step .txt{font-size:1em; color:var(--ink);}
   .step .txt b{color:var(--accent);}
 
   .codebox{
@@ -104,11 +104,98 @@
 
   .alert{
     background:var(--bad-soft); border:1px solid var(--bad-line); border-left:4px solid var(--bad);
-    padding:14px 18px; margin:14px 0 24px; font-size:14px;
+    padding:14px 18px; margin:14px 0 24px; font-size:1em;
   }
   .alert strong{color:var(--bad);}
   .alert ul{margin:6px 0 0; padding-left:18px;}
   .alert li{margin-bottom:6px;}
+
+  h4{font-size:14px; margin:20px 0 10px; color:var(--accent); font-weight:700;}
+  .jumpnav{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 32px;}
+  .jumpnav a{
+    font-size:12.5px; color:var(--accent); text-decoration:none;
+    padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:#fff;
+  }
+  .jumpnav a:hover{background:var(--accent-soft);}
+
+  /* 前処理フェーズ：番号付きカードを縦に並べる */
+  .phase-grid{display:flex; flex-direction:column; gap:14px; margin:20px 0 10px;}
+  .phase-card{background:#fff; border:1px solid var(--line); border-top:4px solid var(--accent); padding:20px 16px 16px; position:relative;}
+  .phase-card .pn{
+    position:absolute; top:-13px; left:16px; width:26px; height:26px; background:var(--accent); color:#fff;
+    border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700;
+  }
+  .phase-card h4{margin:6px 0 10px; font-size:15px; color:var(--accent);}
+  .phase-card ol,.phase-card ul{margin:0; padding-left:18px; font-size:1em;}
+  .phase-card li{margin-bottom:6px;}
+  .flow-legend{font-size:14px; color:var(--sub); margin:0 0 16px;}
+  .flow-note{
+    font-size:1em; color:var(--sub); margin:16px 0 28px; padding:12px 16px;
+    background:var(--accent-soft); border-radius:3px; line-height:1.7;
+  }
+
+  /* 横持ち⇄整然データ／pivot_longer：常に縦並び */
+  .reshape-row{display:flex; flex-direction:column; align-items:center; gap:12px; margin:20px 0 6px;}
+  .reshape-row .diagram-box{width:100%; max-width:520px; flex:none;}
+  .diagram-box{flex:1 1 260px; min-width:240px;}
+  .diagram-box .dtitle{font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:8px; text-align:center;}
+  .diagram-box .dnote{font-size:12.5px; color:var(--sub); text-align:center; margin:8px 0 0;}
+  .diagram-box .overflow-wrap{overflow-x:auto;}
+  .diagram-arrow{
+    flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px; color:var(--sub); font-size:13px; text-align:center; padding:6px 10px;
+  }
+  .diagram-arrow .glyph{font-size:24px; line-height:1;}
+  .diagram-arrow code{font-size:11.5px;}
+  .hl{background:var(--accent-soft); color:var(--accent); padding:0 5px; border-radius:2px; font-weight:700;}
+
+  table{width:100%; border-collapse:collapse; font-size:14px; margin:16px 0 28px;}
+  th,td{border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top;}
+  th{background:var(--accent-soft); font-weight:700; font-size:13px;}
+
+  /* 図解内の小さな表 */
+  .mini-table{width:100%; border-collapse:collapse; font-size:12.5px; margin:0;}
+  .mini-table th,.mini-table td{border:1px solid var(--line); padding:6px 8px; text-align:left; white-space:nowrap;}
+  .mini-table th{background:var(--accent-soft); font-weight:700;}
+  .mini-table th.col-key,.mini-table td.col-key{background:var(--good-soft); color:var(--ink);}
+  .mini-table th.col-key{color:var(--good);}
+
+  /* 1章ずつ表示（章の区切り・目次・移動ボタンは末尾のscriptが生成する） */
+  .chapter[hidden]{display:none;}
+  .jumpnav{margin-bottom:8px;}
+  .jumpnav a.current{color:#fff; background:var(--accent); border-color:var(--accent); font-weight:700;}
+  .view-toggle-row{text-align:right; margin:0 0 24px;}
+  .view-toggle{font:inherit; font-size:12.5px; color:var(--sub); background:#fff; border:1px solid var(--line); border-radius:4px; padding:3px 12px; cursor:pointer;}
+  .view-toggle:hover{background:var(--accent-soft);}
+  .chap-pos{font-size:12.5px; color:var(--sub); text-align:right; margin-top:16px;}
+  body:not(.show-all) .chapter > h2{margin-top:8px;}
+  .chap-nav{display:flex; justify-content:space-between; gap:12px; margin:48px 0 0;}
+  .chap-nav a{flex:0 1 48%; text-decoration:none; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:4px; padding:10px 16px;}
+  .chap-nav a:hover{background:var(--accent-soft);}
+  .chap-nav a.next{margin-left:auto; text-align:right;}
+  .chap-nav .dir{display:block; font-size:12.5px; color:var(--accent); font-weight:700;}
+  .side-arrow{position:fixed; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--accent); font-size:20px; display:flex; align-items:center; justify-content:center; text-decoration:none; z-index:10;}
+  .side-arrow:hover{background:var(--accent-soft);}
+  .side-arrow.prev{left:16px;}
+  .side-arrow.next{right:16px;}
+  .side-arrow[hidden]{display:none;}
+  body.show-all .chap-pos, body.show-all .chap-nav, body.show-all .side-arrow{display:none;}
+
+  h3[id]{scroll-margin-top:24px;}
+
+  @media (max-width:1060px){
+    .side-arrow{display:none;}
+  }
+
+  .num-table th,.num-table td{text-align:center;}
+  .num-table td:first-child,.num-table th:first-child{text-align:left;}
+  .table-caption{font-size:12.5px; color:var(--sub); margin:-20px 0 24px;}
+  .qa{background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); padding:16px 20px; margin-bottom:10px;}
+  .qa .q{font-weight:700; margin-bottom:6px;}
+  .qa .q::before{content:"Q. "; color:var(--accent);}
+  .qa .a{margin:0;}
+  .qa .a::before{content:"A. "; color:var(--sub); font-weight:700;}
+  svg.diagram{width:100%; height:auto; display:block; margin:14px 0 24px;}
 
   .related-nav{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px;}
   .related-nav a{
@@ -128,10 +215,219 @@
 <body>
 <div class="page">
 
-  <h1>分析と解釈</h1>
-  <p class="lead">回帰分析の基本的な考え方と、結果の読み方についてまとめています。</p>
+  <h1>分析の進め方</h1>
+  <p class="lead">データを整えるところから、結果を読んで発表するまでの進め方をまとめています。</p>
 
-  <h2><span class="num">01</span>回帰分析は何のためにやるのか</h2>
+  <nav class="jumpnav" id="top"></nav>
+
+  <h2 id="data"><span class="num">01</span>データを整える</h2>
+
+  <h3>理想のデータ形式</h3>
+  <p>分析に使えるデータは、観察単位（都道府県・個人など）が行、変数が列という構造になっている必要があります。e-Stat などからダウンロードしたデータがこの形になっていない場合は、整形が必要です。</p>
+
+  <div class="reshape-row">
+    <div class="diagram-box">
+      <div class="dtitle">✕ 横持ち</div>
+      <div class="overflow-wrap">
+        <table class="mini-table">
+          <thead><tr><th>都道府県</th><th>労働生産性<br>2019</th><th>2020</th><th>2021</th><th>IT投資<br>2019</th><th>2020</th><th>2021</th></tr></thead>
+          <tbody>
+            <tr><td>東京都</td><td>820</td><td>810</td><td>830</td><td>150</td><td>155</td><td>162</td></tr>
+            <tr><td>大阪府</td><td>710</td><td>700</td><td>720</td><td>98</td><td>101</td><td>105</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dnote">年次と変数が<span class="hl">列名</span>に埋め込まれ、セルが結合されているため、<code>read_csv()</code> で読み込むと列名が崩れる</p>
+    </div>
+    <div class="diagram-arrow"><span class="glyph">↓</span></div>
+    <div class="diagram-box">
+      <div class="dtitle">〇 整然データ</div>
+      <div class="overflow-wrap">
+        <table class="mini-table">
+          <thead><tr><th class="col-key">pref</th><th class="col-key">year</th><th>productivity</th><th>it_investment</th></tr></thead>
+          <tbody>
+            <tr><td class="col-key">東京都</td><td class="col-key">2019</td><td>820</td><td>150</td></tr>
+            <tr><td class="col-key">東京都</td><td class="col-key">2020</td><td>810</td><td>155</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dnote">1行＝1観察単位（都道府県×年次）、列＝変数。X と Y がそれぞれ<span class="hl">1列</span>。変数名はアルファベットで統一する</p>
+    </div>
+  </div>
+  <p style="color:var(--sub);">※変数の定義・説明は、必ずメモを取るようにしてください。</p>
+
+  <h3>前処理の一般的な工程</h3>
+  <p class="flow-legend">番号付き（1→2→3）は順番どおりに行う工程です。点（・）はどの順で行ってもよい工程です。</p>
+
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="pn">1</div>
+      <h4>準備</h4>
+      <ol>
+        <li><code>Posit Cloud</code> で研究用プロジェクトを作成する</li>
+        <li>データファイル（CSV等）をプロジェクトにアップロードする</li>
+        <li>アップロードしたファイルが Files パネルに表示されているか確認する</li>
+      </ol>
+    </div>
+    <div class="phase-card">
+      <div class="pn">2</div>
+      <h4>読み込み</h4>
+      <ol>
+        <li>CSVファイルを読み込み、オブジェクトに代入する（書き方は<a href="seminar_r.html#import" style="color:var(--accent);">「R」のデータのインポート</a>）</li>
+        <li>エラーが出ずに読み込めるか確認する（出た場合は<a href="seminar_r.html#data-errors" style="color:var(--accent);">「R」のよくあるエラー</a>）</li>
+      </ol>
+    </div>
+    <div class="phase-card">
+      <div class="pn">3</div>
+      <h4>構造確認</h4>
+      <ul>
+        <li>先頭数行、各列の型、行数・列数の見当を確認する（<a href="seminar_r.html#import" style="color:var(--accent);">「R」のデータの構造を確認する</a>）</li>
+        <li>基本統計量を確認する（<a href="seminar_r.html#descriptive" style="color:var(--accent);">「R」の記述統計</a>）</li>
+      </ul>
+    </div>
+    <div class="phase-card">
+      <div class="pn">4</div>
+      <h4>問題発見</h4>
+      <ul>
+        <li>列名が日本語・スペース入りでないか確認する</li>
+        <li>数値のはずの列が <code>chr</code> になっていないか確認する</li>
+        <li>欠損値があるか確認する（<a href="seminar_r.html#wrangle" style="color:var(--accent);">「R」の欠損値の確認</a>）</li>
+        <li>横持ちになっていないか確認する（年次等が列名に入っていないか）</li>
+      </ul>
+    </div>
+    <div class="phase-card">
+      <div class="pn">5</div>
+      <h4>整形</h4>
+      <ul>
+        <li>列名を変更する</li>
+        <li>型を変換する</li>
+        <li>横持ちなら縦持ちに変換する（<a href="seminar_r.html#advanced-wrangle" style="color:var(--accent);">「R」の応用的な前処理</a>）</li>
+        <li>複数ファイルがあれば結合する（<a href="seminar_r.html#advanced-wrangle" style="color:var(--accent);">「R」の応用的な前処理</a>）</li>
+        <li>不要な列・行を取り除く（<a href="seminar_r.html#wrangle" style="color:var(--accent);">「R」の前処理</a>）</li>
+      </ul>
+    </div>
+  </div>
+  <p class="flow-note">整形フェーズの注意：不要な列・行は、後の工程で使わないと確信できた時点で早めに落とすと効率的です。ただし、結合のキーや行の絞り込みの条件に使う列は、その処理より前に落とさないよう注意してください。</p>
+
+  <h3>型と欠損値の判断</h3>
+  <ul>
+    <li><strong>型</strong>：数値のはずの列が文字列（<code>chr</code>）になっていると、集計や分析ができないため、数値に変換します。カテゴリを表す変数は、因子型（<code>fct</code>）にします。</li>
+    <li><strong>欠損値</strong>：どの変数にどれだけ欠損があるかを確認し、除外するか補完するかを判断します。欠損が多い変数は、そもそも分析に使えない可能性があります（コードは<a href="seminar_r.html#wrangle" style="color:var(--accent);">「R」の欠損値の確認</a>）。</li>
+  </ul>
+
+  <h3>横持ちの変換と複数ファイルの結合</h3>
+  <p>e-Stat などの横持ちデータは、整然データの形に変換してから分析します。複数のデータを組み合わせる場合は、観察単位（都道府県名・年次など）が共通する変数をキーにして結合します。キーの表記が完全に一致していないと、うまく結合できません。書き方と実行例は<a href="seminar_r.html#advanced-wrangle" style="color:var(--accent);">「R」の応用的な前処理</a>を参照してください。</p>
+
+  <h2 id="before"><span class="num">02</span>推定の前に確認する</h2>
+
+  <div class="callout">
+    ここから先は、同じ例を使って説明します。<strong>47都道府県の架空のデータ</strong>で、「IT投資が多い県ほど、労働生産性が高いか」を調べます。<strong>数値はすべて説明用に作ったもので、実際の統計ではありません。</strong>
+  </div>
+
+  <h3>変数と単位を表にする</h3>
+  <table>
+    <tr><th>役割</th><th>変数名</th><th>内容</th><th>単位</th></tr>
+    <tr><td>Y</td><td><code>productivity</code></td><td>労働生産性（就業者1人あたり付加価値額）</td><td>万円</td></tr>
+    <tr><td>X</td><td><code>it_investment</code></td><td>就業者1人あたりIT投資額</td><td>万円</td></tr>
+    <tr><td>コントロール</td><td><code>college_rate</code></td><td>就業者に占める大卒の割合</td><td>%</td></tr>
+    <tr><td>コントロール</td><td><code>manuf_share</code></td><td>就業者に占める製造業の割合</td><td>%</td></tr>
+  </table>
+  <p>実際の研究では、出典と調査年も書きます。</p>
+
+  <h3>記述統計を確認する</h3>
+  <table class="num-table">
+    <tr><th>変数</th><th>平均</th><th>標準偏差</th><th>最小</th><th>最大</th><th>N</th></tr>
+    <tr><td>労働生産性（万円）</td><td>595.9</td><td>47.9</td><td>491.0</td><td>702.0</td><td>47</td></tr>
+    <tr><td>IT投資額（万円）</td><td>92.0</td><td>15.7</td><td>53.0</td><td>128.5</td><td>47</td></tr>
+    <tr><td>大卒割合（%）</td><td>44.8</td><td>7.0</td><td>27.2</td><td>58.4</td><td>47</td></tr>
+    <tr><td>製造業割合（%）</td><td>17.6</td><td>5.1</td><td>8.2</td><td>30.1</td><td>47</td></tr>
+  </table>
+  <p class="table-caption">架空のデータ</p>
+  <ul>
+    <li>N はそろっているか（欠損で減っていないか）</li>
+    <li>最小値・最大値に、ありえない値がないか</li>
+    <li>単位の取り違え（円と万円、割合と%）がないか</li>
+  </ul>
+  <p>作り方は<a href="seminar_r.html#descriptive" style="color:var(--accent);">「R」の記述統計</a>を参照してください。</p>
+
+  <h3>散布図で関係の形を見る</h3>
+  <svg class="diagram" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" style="max-width:560px; margin-left:auto; margin-right:auto;" role="img" aria-label="IT投資額と労働生産性の散布図。右上がりの関係が見られる">
+    <line x1="60" y1="230" x2="400" y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <line x1="60" y1="15" x2="60" y2="230" style="stroke:var(--ink); stroke-width:1.5"/>
+    <g style="font-size:11px; fill:var(--sub)">
+    <text x="60.0" y="246" text-anchor="middle">50</text>
+    <text x="145.0" y="246" text-anchor="middle">70</text>
+    <text x="230.0" y="246" text-anchor="middle">90</text>
+    <text x="315.0" y="246" text-anchor="middle">110</text>
+    <text x="400.0" y="246" text-anchor="middle">130</text>
+    <text x="53" y="234.0" text-anchor="end">450</text>
+    <text x="53" y="164.0" text-anchor="end">550</text>
+    <text x="53" y="94.0" text-anchor="end">650</text>
+    <text x="53" y="24.0" text-anchor="end">750</text>
+    </g>
+    <text x="230" y="264" text-anchor="middle" style="font-size:12.5px; fill:var(--ink)">IT投資額（万円）</text>
+    <text x="18" y="122" text-anchor="middle" transform="rotate(-90 18 122)" style="font-size:12.5px; fill:var(--ink)">労働生産性（万円）</text>
+    <g style="fill:var(--accent); fill-opacity:.7">
+      <circle cx="193.1" cy="128.5" r="3.5"/>
+      <circle cx="176.9" cy="134.8" r="3.5"/>
+      <circle cx="208.7" cy="156.5" r="3.5"/>
+      <circle cx="215.5" cy="121.5" r="3.5"/>
+      <circle cx="165.4" cy="178.9" r="3.5"/>
+      <circle cx="133.1" cy="201.3" r="3.5"/>
+      <circle cx="250.4" cy="118.7" r="3.5"/>
+      <circle cx="171.4" cy="163.5" r="3.5"/>
+      <circle cx="235.1" cy="164.9" r="3.5"/>
+      <circle cx="173.5" cy="163.5" r="3.5"/>
+      <circle cx="256.8" cy="136.2" r="3.5"/>
+      <circle cx="225.3" cy="122.2" r="3.5"/>
+      <circle cx="168.0" cy="146.7" r="3.5"/>
+      <circle cx="284.4" cy="113.1" r="3.5"/>
+      <circle cx="72.8" cy="184.5" r="3.5"/>
+      <circle cx="262.3" cy="115.9" r="3.5"/>
+      <circle cx="211.3" cy="139" r="3.5"/>
+      <circle cx="203.2" cy="150.2" r="3.5"/>
+      <circle cx="187.1" cy="150.2" r="3.5"/>
+      <circle cx="291.6" cy="92.1" r="3.5"/>
+      <circle cx="195.6" cy="150.9" r="3.5"/>
+      <circle cx="222.8" cy="165.6" r="3.5"/>
+      <circle cx="161.6" cy="152.3" r="3.5"/>
+      <circle cx="353.3" cy="80.9" r="3.5"/>
+      <circle cx="328.2" cy="115.2" r="3.5"/>
+      <circle cx="288.6" cy="53.6" r="3.5"/>
+      <circle cx="393.6" cy="87.2" r="3.5"/>
+      <circle cx="322.7" cy="122.9" r="3.5"/>
+      <circle cx="278.0" cy="124.3" r="3.5"/>
+      <circle cx="354.9" cy="58.5" r="3.5"/>
+      <circle cx="146.7" cy="165.6" r="3.5"/>
+      <circle cx="264.5" cy="104.7" r="3.5"/>
+      <circle cx="205.3" cy="143.2" r="3.5"/>
+      <circle cx="247.8" cy="131.3" r="3.5"/>
+      <circle cx="268.2" cy="100.5" r="3.5"/>
+      <circle cx="333.7" cy="141.1" r="3.5"/>
+      <circle cx="265.2" cy="120.8" r="3.5"/>
+      <circle cx="297.2" cy="101.9" r="3.5"/>
+      <circle cx="288.3" cy="99.1" r="3.5"/>
+      <circle cx="191.3" cy="171.9" r="3.5"/>
+      <circle cx="200.2" cy="137.6" r="3.5"/>
+      <circle cx="271.2" cy="89.3" r="3.5"/>
+      <circle cx="139.5" cy="123.6" r="3.5"/>
+      <circle cx="272.1" cy="132" r="3.5"/>
+      <circle cx="235.5" cy="116.6" r="3.5"/>
+      <circle cx="320.6" cy="57.8" r="3.5"/>
+      <circle cx="286.5" cy="80.2" r="3.5"/>
+    </g>
+    <line x1="72.8" y1="192.7" x2="393.6" y2="67.4" style="stroke:var(--bad); stroke-width:2"/>
+  </svg>
+  <p class="table-caption">架空のデータ。直線は単回帰の当てはめ。</p>
+  <ul>
+    <li>直線で表せそうな関係か（曲がっていないか）</li>
+    <li>他と大きく離れた点がないか（あれば、入力ミスか、本当にそういう県なのかを確認する）</li>
+  </ul>
+  <p>描き方は<a href="seminar_r.html#viz" style="color:var(--accent);">「R」の可視化</a>を参照してください。</p>
+
+  <h2 id="model"><span class="num">03</span>モデルを組み立てる</h2>
+
+  <h3>回帰分析は何のためにやるのか</h3>
   <div class="callout">
     回帰分析は、X が Y にどの程度関連しているかを数値で示すための手法です。ただし、関連の強さを示すものであって、それ単独で因果関係を証明するものではありません。
   </div>
@@ -141,7 +437,7 @@
   </ul>
   <p>RQ 検討シートで書いた X と Y が、そのまま回帰式の変数になります。</p>
 
-  <h2><span class="num">02</span>回帰式の形</h2>
+  <h3>回帰式の形</h3>
   <p>最も単純な回帰式は次の形です。</p>
   <div class="math-block">$$Y = \beta_0 + \beta_1 X + u$$</div>
   <ul>
@@ -150,24 +446,55 @@
     <li>\(u\)（誤差項）：X では説明できない要因（観測されない）</li>
   </ul>
   <p>データから推定した値には<code>^</code>（ハット）を付けて\(\hat{\beta}_0, \hat{\beta}_1, \hat{Y}\)と書きます。詳しくは<a href="seminar_tokei.html#data-regression" style="color:var(--accent);">「統計の基礎」の回帰分析の節</a>を参照してください。</p>
-  <p>R では次のように書いて係数を推定します。</p>
-  <div class="codebox">lm(Y ~ X, data = df)</div>
+  <p>R での推定の書き方は、<a href="seminar_r.html#regression" style="color:var(--accent);">「R」の回帰分析</a>を参照してください。</p>
 
   <h3>コントロール変数を入れる場合</h3>
   <p>X 以外にも、Y と相関していそうな要素（コントロール変数）がある場合は、式に追加できます。コントロール変数を入れることで、その影響（例：所得や年齢構成など）を取り除いたうえで、X と Y の関係を見ることができます。ただし、変数を増やしすぎるとサンプルサイズに対して変数が多くなりすぎます。特に単年の都道府県データ（n=47）のような小標本では、多くても5個程度に抑えるのが目安です。</p>
 
   <h3>ダミー変数の扱い方</h3>
-  <!-- TO-TOKEI: dummy-concept (1) begin -->
-  <p>カテゴリ（地域、年次、性別など）を回帰式に入れたい場合は、ダミー変数（0か1の値を取る変数）に変換して使います。例えば「2026年かどうか」を表すダミー変数は、2026年なら1、それ以外なら0を取ります。Rでは<code>factor()</code>を使います。</p>
-  <p>カテゴリが n 個あるとき、ダミー変数は n − 1 個作られ、残りの1つが基準になります。R では、数値なら最小の値、文字なら並べ替えたときの先頭が基準になります。ダミー変数の係数は、基準と比べた差を表します。</p>
-  <!-- TO-TOKEI: dummy-concept (1) end -->
+  <p>カテゴリ（地域、年次、性別など）を回帰式に入れるときは、ダミー変数を使います。ダミー変数の意味と係数の読み方は、<a href="seminar_tokei.html#variables" style="color:var(--accent);">「統計の基礎」の08 変数の作り方</a>を参照してください。</p>
   <div class="codebox">lm(Y ~ X + factor(year), data = df)</div>
-  <!-- TO-TOKEI: dummy-concept (2) begin -->
-  <p>たとえば <code>year</code> が1999と2008の2つの値をとる場合、結果には <code>factor(year)2008</code> という係数が出ます。これは2008年のダミー変数（2008年なら1、それ以外なら0）の係数で、基準である1999年と比べた2008年の差を表します。</p>
-  <!-- TO-TOKEI: dummy-concept (2) end -->
   <p>都道府県×年のパネルデータでは、地域ダミー・年ダミーを入れることで、地域ごとの固有の特徴や、年ごとの全国的な変化の影響を考慮できます。</p>
+  <p><strong>報告するときの注意</strong></p>
+  <ul>
+    <li>どのカテゴリを基準にしたかを、表の注または本文に必ず書く（例：「基準は1999年」）</li>
+    <li>年ダミーや地域ダミーのように係数をすべて載せない場合は、表に「年ダミー：あり」のような行を入れるか、表の注に「年ダミーを含む（係数は省略）」と書く</li>
+  </ul>
 
-  <h2><span class="num">03</span>結果の読み方</h2>
+  <h2 id="table"><span class="num">04</span>表と図を作る</h2>
+
+  <h3>回帰表の見本</h3>
+  <table class="num-table">
+    <tr><th></th><th>(1)</th><th>(2)</th><th>(3)</th></tr>
+    <tr><td>IT投資額（万円）</td><td>2.37***<br>(0.29)</td><td>1.66***<br>(0.45)</td><td>1.63***<br>(0.39)</td></tr>
+    <tr><td>大卒割合（%）</td><td></td><td>2.05*<br>(1.02)</td><td>2.09**<br>(0.88)</td></tr>
+    <tr><td>製造業割合（%）</td><td></td><td></td><td>2.95***<br>(0.73)</td></tr>
+    <tr><td>定数項</td><td>377.5***<br>(26.7)</td><td>351.9***<br>(28.8)</td><td>299.9***<br>(27.9)</td></tr>
+    <tr><td>観測数</td><td>47</td><td>47</td><td>47</td></tr>
+    <tr><td>R²</td><td>0.605</td><td>0.638</td><td>0.738</td></tr>
+    <tr><td>自由度調整済みR²</td><td>0.596</td><td>0.622</td><td>0.720</td></tr>
+  </table>
+  <p class="table-caption">注：架空のデータ。被説明変数は労働生産性（万円）。括弧内は標準誤差。*** p&lt;0.01、** p&lt;0.05、* p&lt;0.1。</p>
+
+  <h3>表を作るときの確認</h3>
+  <ul>
+    <li>変数名は、<code>it_investment</code> のままにせず、日本語と単位で書く</li>
+    <li>被説明変数が何かを、表の題か注に書く</li>
+    <li>小数の桁をそろえる（必要以上に細かくしない）</li>
+    <li>括弧内の数字が何か、星の意味は何かを注に書く</li>
+    <li>観測数と R² を載せる</li>
+    <li>すべてのモデルで、同じ観測を使う</li>
+  </ul>
+  <p>表を出力するコードは<a href="seminar_r.html#regression" style="color:var(--accent);">「R」の回帰分析</a>を参照してください。</p>
+
+  <h3>スライドに載せるとき</h3>
+  <ul>
+    <li>1枚の表は、主役の X と、説明に使うコントロール変数に絞る（定数項は省いてもよい）</li>
+    <li>注目してほしい行に色を付ける</li>
+    <li>R の出力画面の貼り付けは避ける</li>
+  </ul>
+
+  <h2 id="reading"><span class="num">05</span>結果を読む</h2>
   <p>結果表が出てきても、数字を読むだけでは不十分で、それぞれの数字が何を意味しているかを考えることが大切です。次の順番で読みます。</p>
   <div class="steps">
     <div class="step"><div class="n">1</div><div class="txt"><b>係数の符号→大きさ</b>を見る</div></div>
@@ -178,7 +505,7 @@
 
   <h3>① 係数</h3>
   <p>係数は、X が1単位変化したときに、Y がどのくらい変化するかを表します。例えば、係数が0.5のとき、X が1増えると、Y は平均して0.5増える関係があります。</p>
-  <p>ダミー変数の係数は、その変数が1のグループは、0のグループと比べて Y が平均してどれだけ違うかを表します。例えば、「2026年ダミー」の係数が0.5のとき、2026年は基準の年と比べて Y が平均して0.5大きい、という意味になります。</p>
+  <p>ダミー変数の係数は、基準のカテゴリと比べた差を表します（詳しくは<a href="seminar_tokei.html#variables" style="color:var(--accent);">「統計の基礎」の08 変数の作り方</a>）。</p>
   <ul>
     <li>プラスかマイナスか</li>
     <li>大きさはどのくらいか</li>
@@ -187,8 +514,7 @@
   <div class="alert"><strong>注意：</strong>係数がプラスでもマイナスでも、それだけで因果とは言えません。</div>
 
   <h3>② p値</h3>
-  <p>p値は、「X と Y には本当は関係がない」と仮定したときに、今回のデータと同じか、それ以上に極端な結果が偶然得られる確率です。この値が小さいほど、「本当は関係がない」という仮定のもとでは起こりにくい結果だということになり、関係があると考える根拠が強くなります。一般に、p値が0.05未満であれば統計的に有意と判断します（より厳しく0.01、緩く0.10を基準にすることもあります）。p値は「この関係が偶然である確率」ではありません。</p>
-  <p style="font-size:13.5px;">p値の定義の詳細は<a href="seminar_tokei.html#p-value" style="color:var(--accent);">「統計の基礎」のp値の解釈</a>を参照してください。</p>
+  <p>X の係数が0と区別できるかを見る指標です。一般に0.05未満なら統計的に有意と判断します。p値は「この関係が偶然である確率」ではありません。定義は<a href="seminar_tokei.html#p-value" style="color:var(--accent);">「統計の基礎」のp値の解釈</a>を参照してください。</p>
   <ul>
     <li>統計的に有意か</li>
     <li>ただし、有意かどうかだけで判断しない</li>
@@ -202,14 +528,38 @@
   </div>
 
   <h3>③ R<sup>2</sup></h3>
-  <p>R<sup>2</sup>は、モデルがデータにどのくらい当てはまっているかを表す指標で、0から1の値を取り、1に近いほど当てはまりがよいことを示します。定義の詳細は<a href="seminar_tokei.html#r-squared" style="color:var(--accent);">「統計の基礎」の決定係数の節</a>を参照してください。</p>
+  <p>モデルの当てはまりを表す指標です（0から1）。定義は<a href="seminar_tokei.html#r-squared" style="color:var(--accent);">「統計の基礎」の決定係数の節</a>を参照してください。</p>
   <ul>
     <li>値が高いほど、モデルの当てはまりはよい</li>
     <li>ただし、高ければ良い研究というわけではない</li>
   </ul>
   <div class="alert"><strong>注意：</strong>R<sup>2</sup>が高くても、因果関係が示されたことにはなりません。</div>
 
-  <h2><span class="num">04</span>発表で使いたい表現・避けたい表現</h2>
+  <h2 id="writing"><span class="num">06</span>結果を文章にする</h2>
+
+  <h3>文のひな形</h3>
+  <p>「<strong>符号 → 大きさ → 有意性</strong>」の順に書きます。上の表の(3)を例にします。</p>
+  <div class="callout">
+    大卒割合と製造業割合が同じ県どうしで比べると、就業者1人あたりIT投資額が1万円多い県は、労働生産性が平均して約1.6万円高い。この関係は1%水準で統計的に有意である。
+  </div>
+  <ul>
+    <li><strong>大きさを実感できる形にする</strong>：「IT投資額が10万円多い県は、約16万円高い」のように、意味のある幅に直す</li>
+    <li><strong>モデル間の変化も説明する</strong>：「大卒割合を入れると、係数は2.37から1.66に小さくなった。単回帰の係数には、大卒割合の違いによる差が含まれていたと考えられる」</li>
+  </ul>
+
+  <h3>有意でないとき</h3>
+  <div class="compare">
+    <div class="compare-box good">
+      <span class="tag">〇 書き方の例</span>
+      係数はプラスであったが、統計的に有意ではなかった。今回のデータからは、関係があるともないとも判断できない。
+    </div>
+    <div class="compare-box bad">
+      <span class="tag">✕ 避けたい書き方</span>
+      X は Y に影響しないことが分かった。
+    </div>
+  </div>
+
+  <h3>発表で使いたい表現・避けたい表現</h3>
   <p>回帰分析は、結果を正しく解釈し、適切な表現で報告することが大切です。同じ結果でも、言い方によって「言いすぎ」になってしまうことがあります。</p>
   <div class="compare">
     <div class="compare-box good">
@@ -232,7 +582,23 @@
   </div>
   <p style="color:var(--sub);">※どのような表現を使う場合でも、回帰分析だけでは因果関係までは言えないことに注意してください。</p>
 
-  <h2><span class="num">05</span>回帰結果を見るときの注意</h2>
+  <h2 id="limits"><span class="num">07</span>限界を書く</h2>
+
+  <div class="callout">
+    限界を書くことは、研究の欠点を白状することではありません。<strong>結果をどこまで信じてよいかを、読み手に伝える</strong>ための作業です。理由まで具体的に書きます。
+  </div>
+
+  <table>
+    <tr><th>限界の種類</th><th>この例での書き方</th></tr>
+    <tr><td><strong>抜けている変数</strong></td><td>企業規模はデータに含めていない。大企業が多い県ほどIT投資も労働生産性も高いと考えられるため、IT投資額の係数は過大に推定されている可能性がある。</td></tr>
+    <tr><td><strong>逆の因果</strong></td><td>労働生産性が高い県の企業ほど、IT投資に回す余裕がある可能性もある。単年のデータでは、どちらが原因かは区別できない。</td></tr>
+    <tr><td><strong>分析の単位</strong></td><td>都道府県単位の関係であり、「IT投資をした企業は生産性が高い」とまでは言えない。</td></tr>
+    <tr><td><strong>対象と時期</strong></td><td>1年分の47都道府県のデータであり、他の年や国でも同じとは限らない。</td></tr>
+  </table>
+  <p>考え方は<a href="seminar_tokei.html#causality" style="color:var(--accent);">「統計の基礎」の06 相関と因果</a>と<a href="seminar_tokei.html#omitted-variable-bias" style="color:var(--accent);">「統計の基礎」の欠落変数バイアス</a>を参照してください。</p>
+
+  <h2 id="check"><span class="num">08</span>発表前の確認</h2>
+  <h3>確認リスト</h3>
   <div class="checklist">
     <div>数字だけで終わらず、単位を意識する</div>
     <div>現実に照らして不自然ではないか考える</div>
@@ -248,13 +614,30 @@
     </ul>
   </div>
 
+  <h3>発表でよく聞かれる質問</h3>
+  <div class="qa">
+    <div class="q">それは因果関係ですか？</div>
+    <p class="a">「今回の分析で示せるのは関連までです」と答えたうえで、考えられる別の説明（抜けている変数、逆の因果）を1つ挙げます。</p>
+  </div>
+  <div class="qa">
+    <div class="q">なぜ、そのコントロール変数を入れたのですか？</div>
+    <p class="a">X と Y の両方に関係しそうだという理由を、変数ごとに説明できるようにします。「R²が上がるから」は理由になりません。</p>
+  </div>
+  <div class="qa">
+    <div class="q">その係数は大きいのですか？</div>
+    <p class="a">Y の平均や標準偏差と比べて答えます。この例では、IT投資額が1標準偏差（約15.7万円）多いと、労働生産性は約26万円高く、労働生産性の標準偏差（47.9万円）の半分ほどです。</p>
+  </div>
+  <div class="qa">
+    <div class="q">データはどこから取りましたか？</div>
+    <p class="a">出典、調査年、変数の定義を答えられるようにします。</p>
+  </div>
+
   <div class="toc-return">
     <nav class="related-nav">
       <a href="seminar_kiso.html">研究と論文の基礎</a>
       <a href="seminar_hajimekata.html">研究の始め方</a>
       <a href="seminar_bunken.html">文献の探し方</a>
-      <a href="seminar_data.html">データの準備</a>
-      <a href="seminar_bunseki.html" class="current">分析と解釈</a>
+      <a href="seminar_bunseki.html" class="current">分析の進め方</a>
       <a href="seminar_happyo.html">発表</a>
       <a href="seminar_tokei.html">統計の基礎</a>
       <a href="seminar_r.html">R</a>
@@ -262,5 +645,168 @@
     <a href="https://wakayamauniv.sharepoint.com/:u:/r/sites/a_2025339_Grp/SitePages/%E3%82%BC%E3%83%9F%E8%B3%87%E6%96%99.aspx?d=w681d14a42e1340cc9b17175e1b9c1ab5&csf=1&web=1&e=Igjvxt" target="_blank" rel="noopener">← 目次に戻る</a>
   </div>
 </div>
+<script>
+// 1章ずつ表示。h2（.page直下）から次のh2の直前までを1章として扱う
+(function(){
+  var page = document.querySelector('.page');
+  var nav = document.getElementById('top');
+  var chapters = [];
+  var current = null;
+
+  Array.prototype.slice.call(page.children).forEach(function(el){
+    if (el.classList.contains('toc-return')) { current = null; return; }
+    if (el.tagName === 'H2') {
+      var num = el.querySelector('.num');
+      var numText = num ? num.textContent.trim() : '';
+      var title = el.textContent.trim().slice(numText.length).trim();
+      current = {id: el.id, label: (numText + ' ' + title).trim(), box: document.createElement('section')};
+      current.box.className = 'chapter';
+      page.insertBefore(current.box, el);
+      chapters.push(current);
+    }
+    if (current) current.box.appendChild(el);
+  });
+  if (!chapters.length) return;
+
+  function link(cls, href, label){
+    var a = document.createElement('a');
+    a.className = cls;
+    a.href = '#' + href;
+    if (label) a.setAttribute('aria-label', label);
+    return a;
+  }
+
+  chapters.forEach(function(ch, i){
+    ch.navLink = link('', ch.id);
+    ch.navLink.textContent = ch.label;
+    nav.appendChild(ch.navLink);
+
+    var pos = document.createElement('div');
+    pos.className = 'chap-pos';
+    pos.textContent = (i + 1) + ' / ' + chapters.length;
+    ch.box.insertBefore(pos, ch.box.firstChild);
+
+    var foot = document.createElement('nav');
+    foot.className = 'chap-nav';
+    [[i - 1, 'prev', '← 前の章'], [i + 1, 'next', '次の章 →']].forEach(function(d){
+      var other = chapters[d[0]];
+      if (!other) return;
+      var a = link(d[1], other.id);
+      var dir = document.createElement('span');
+      dir.className = 'dir';
+      dir.textContent = d[2];
+      a.appendChild(dir);
+      a.appendChild(document.createTextNode(other.label));
+      foot.appendChild(a);
+    });
+    ch.box.appendChild(foot);
+  });
+
+  var prevArrow = link('side-arrow prev', '', '前の章');
+  var nextArrow = link('side-arrow next', '', '次の章');
+  prevArrow.textContent = '←';
+  nextArrow.textContent = '→';
+  document.body.appendChild(prevArrow);
+  document.body.appendChild(nextArrow);
+
+  var row = document.createElement('div');
+  row.className = 'view-toggle-row';
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'view-toggle';
+  row.appendChild(toggle);
+  nav.parentNode.insertBefore(row, nav.nextSibling);
+
+  var index = 0;
+  var showAll = false;
+
+  function render(){
+    document.body.classList.toggle('show-all', showAll);
+    chapters.forEach(function(ch, i){
+      ch.box.hidden = !showAll && i !== index;
+      ch.navLink.classList.toggle('current', i === index);
+    });
+    prevArrow.hidden = index === 0;
+    nextArrow.hidden = index === chapters.length - 1;
+    if (index > 0) prevArrow.href = '#' + chapters[index - 1].id;
+    if (index < chapters.length - 1) nextArrow.href = '#' + chapters[index + 1].id;
+    toggle.textContent = showAll ? '1章ずつ表示に戻す' : '全章を表示（検索・印刷用）';
+  }
+
+  // 戻る・進むで元の位置に戻れるように、見ていた章・位置・開いた折りたたみを履歴に記録する
+  var timer = null;
+  var ready = false;
+  function save(){
+    clearTimeout(timer);
+    if (!ready) return;
+    var open = [];
+    Array.prototype.forEach.call(page.querySelectorAll('details'), function(d, i){ if (d.open) open.push(i); });
+    try { history.replaceState({i: index, y: window.scrollY, all: showAll, open: open}, ''); } catch (e) {}
+  }
+  function saveLater(){ clearTimeout(timer); timer = setTimeout(save, 150); }
+  function restore(s){
+    index = s.i;
+    showAll = s.all;
+    render();
+    Array.prototype.forEach.call(page.querySelectorAll('details'), function(d, i){ d.open = s.open.indexOf(i) >= 0; });
+    window.scrollTo(0, s.y);
+  }
+
+  // URLの#に合わせて章を開き、スクロールする
+  function route(initial){
+    var s = history.state;
+    if (s && typeof s.y === 'number') { restore(s); return; }
+    var id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var target = id && id !== 'top' ? document.getElementById(id) : null;
+    var found = -1;
+    if (target) {
+      chapters.forEach(function(ch, i){ if (ch.box.contains(target)) found = i; });
+    }
+    if (found < 0) {
+      // 未作成の章などへのリンクでは、表示中の章を変えない
+      if (!id || id === 'top' || initial) { index = 0; render(); window.scrollTo(0, 0); }
+      return;
+    }
+    index = found;
+    render();
+    for (var d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (target.tagName === 'H2' && !showAll) window.scrollTo(0, 0);
+    else target.scrollIntoView();
+  }
+
+  toggle.addEventListener('click', function(){ showAll = !showAll; render(); save(); });
+  window.addEventListener('popstate', function(){
+    clearTimeout(timer);
+    if (history.state) route(false);
+    else setTimeout(function(){ route(false); }, 0); // 新しい移動は、ブラウザ標準のスクロールの後で位置を決める
+  });
+  window.addEventListener('scroll', saveLater, {passive: true});
+  page.addEventListener('toggle', saveLater, true);
+  window.addEventListener('pagehide', save);
+  // リンクで移動する直前の位置を記録する
+  document.addEventListener('click', function(e){ if (e.target.closest('a[href]')) save(); }, true);
+  // 同じ#へのリンクをもう一度押した場合はhashchangeが起きないため、ここで処理する
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); history.replaceState(null, ''); route(false); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (showAll || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    var next = e.key === 'ArrowLeft' ? index - 1 : e.key === 'ArrowRight' ? index + 1 : -1;
+    if (next < 0 || next >= chapters.length) return;
+    e.preventDefault();
+    save();
+    location.hash = chapters[next].id;
+  });
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  render();
+  // 数式の描画（DOMContentLoaded）の後でスクロール位置を決める
+  document.addEventListener('DOMContentLoaded', function(){ route(true); });
+  window.addEventListener('load', function(){ setTimeout(function(){ route(true); ready = true; }, 0); });
+})();
+</script>
 </body>
 </html>
