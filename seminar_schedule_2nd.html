@@ -260,13 +260,13 @@
   <h2 id="kaiichiran"><span class="num">目次</span>各回一覧</h2>
   <nav class="related-nav">
     <a href="#kai1">第1回｜ガイダンス・自己紹介</a>
-    <a href="#kai2">第2回｜変数の種類・データの見方／基本操作・データ読込</a>
-    <a href="#kai3">第3回｜データの質・欠損値／前処理</a>
-    <a href="#kai4">第4回｜代表値・散らばりの指標／記述統計</a>
-    <a href="#kai5">第5回｜データのグラフ化／グラフの作成</a>
-    <a href="#kai6">第6回｜回帰分析とは／単回帰の実行</a>
-    <a href="#kai7">第7回｜決定係数・p値の読み方／単回帰の実践・発表準備</a>
-    <a href="#kai8">第8回｜推定結果の発表</a>
+    <a href="#kai2">第2回｜変数の種類／データの読み込み</a>
+    <a href="#kai3">第3回｜変数の種類の復習／Rの基本操作</a>
+    <a href="#kai4">第4回｜データの質／データの絞り込みと変数の作成</a>
+    <a href="#kai5">第5回｜代表値・散らばり・欠損値／集計</a>
+    <a href="#kai6">第6回｜データのグラフ化／グラフの作成</a>
+    <a href="#kai7">第7回｜データを選んで分析する・発表準備</a>
+    <a href="#kai8">第8回｜分析結果の発表</a>
   </nav>
 
   <div class="session">
@@ -285,33 +285,15 @@
   </div>
 
   <div class="session">
-    <h2 id="kai2"><span class="num">第2回</span>変数の種類・データの見方／基本操作・データ読込</h2>
+    <h2 id="kai2"><span class="num">第2回</span>変数の種類／データの読み込み</h2>
     <ol>
-      <li>講義：変数の種類・データの見方</li>
-      <li>演習：基本操作・データ読込
+      <li>講義：変数の種類（量的変数・質的変数）</li>
+      <li>演習：データの読み込み
         <ul>
           <li><strong>必須演習</strong>
             <ul>
-              <li><a href="seminar_r.html#basics">R の02「基本演算」「オブジェクト」「関数」</a>のコードを実行しながら、関数の書き方と基本操作を確認する
-                <ul>
-                  <li>【予想】<code>x &lt;- 10</code> を実行すると、何が表示されるか</li>
-                  <li>【予想】<code>round(3.14159, digits = 2)</code> の結果はどうなるか</li>
-                  <li>【変える】<code>digits</code> の数字を変える</li>
-                </ul>
-              </li>
-              <li><a href="seminar_r.html#import">R の03「CSVファイルの読み込み」</a>のコードを実行しながら、アンケート（<code>survey.csv</code>）を <code>read_csv()</code> で読み込む</li>
-              <li><a href="seminar_r.html#import">R の03「練習用データ」「データの構造を確認する」</a>のコードを実行しながら、mpgを代入し、<code>head()</code>・<code>nrow()</code>・<code>ncol()</code> で確認する
-                <ul>
-                  <li>【変える】<code>head(df)</code> を <code>head(df, 10)</code> にする</li>
-                </ul>
-              </li>
-              <li>ペアで相談：mpgの変数を量的変数と質的変数に分類し、型と種類が一致しない変数を探す</li>
-            </ul>
-          </li>
-          <li><strong>選択演習</strong>
-            <ul>
-              <li><code>head(survey)</code> で各列の型を確認し、講義で分類した変数の種類と比べる</li>
-              <li><code>summary(survey)</code> を実行し、量的変数と質的変数で出力がどう違うかを確かめる</li>
+              <li><code>survey.csv</code> をPosit Cloudにアップロードし、<a href="seminar_r.html#import">R の03「CSVファイルの読み込み」</a>のコードを実行しながら、<code>read_csv()</code> で読み込み、<code>head(survey)</code> で確認する</li>
+              <li>ペアで相談：<code>survey</code> の変数を量的変数と質的変数に分ける</li>
             </ul>
           </li>
         </ul>
@@ -326,35 +308,36 @@
   </div>
 
   <div class="session">
-    <h2 id="kai3"><span class="num">第3回</span>データの質・欠損値／前処理</h2>
+    <h2 id="kai3"><span class="num">第3回</span>変数の種類の復習／Rの基本操作</h2>
     <ol>
-      <li>講義：データの質・欠損値がなぜ問題か</li>
-      <li>演習：欠損値の確認・前処理
+      <li>講義：変数の種類の復習</li>
+      <li>演習：Rの基本操作
         <ul>
           <li><strong>必須演習</strong>
             <ul>
-              <li><a href="seminar_r.html#wrangle">R の04「filter」〜「group_by」</a>のコードを実行しながら、mpgで <code>filter()</code>・<code>select()</code>・<code>mutate()</code>・<code>summarise()</code>・<code>group_by()</code> を使う
+              <li><a href="seminar_r.html#screen">R の01「画面の見方」</a>を見ながら、R Script を作成して保存し（名前は <code>day03</code>）、<code>Ctrl + Enter</code> で実行する</li>
+              <li><a href="seminar_r.html#basics">R の02「基本演算」「オブジェクト」「関数」</a>のコードを実行しながら、計算・代入・関数の書き方を確認する
                 <ul>
-                  <li>【予想】<code>group_by(manufacturer)</code> を加えると、<code>summarise()</code> の結果は何行になるか</li>
-                  <li>【変える】<code>manufacturer</code> を <code>class</code> にする</li>
+                  <li>【変える】<code>round(3.14159, digits = 2)</code> の <code>digits</code> を 0 や 3 にする</li>
                 </ul>
               </li>
-              <li><a href="seminar_r.html#wrangle">R の04「欠損値の確認」</a>のコードを実行しながら、airqualityで欠損値を確認し、<code>drop_na()</code> と <code>na.rm = TRUE</code> の違いを確かめる
+              <li><a href="seminar_r.html#basics">R の02「パッケージ」</a>のコードを実行しながら、<code>library(tidyverse)</code> を実行する</li>
+              <li><a href="seminar_r.html#import">R の03「練習用データ」「データの構造を確認する」</a>のコードを実行しながら、mpgを <code>df</code> に代入し、<code>head()</code>・<code>nrow()</code>・<code>ncol()</code>・<code>View()</code> で確認する
                 <ul>
-                  <li>【予想】<code>mean(aq$Ozone)</code> の結果はどうなるか</li>
+                  <li>【変える】<code>head(df)</code> を <code>head(df, 10)</code> にする</li>
                 </ul>
               </li>
-              <li>ペアで相談：airqualityで欠損のある行を削除すると、結果にどんな偏りが生じうるか
+              <li>ペアで相談：mpgの変数を量的変数と質的変数に分け、型と種類が一致しない変数を探す
                 <ul>
-                  <li>ヒント：<code>aq |&gt; filter(is.na(Ozone))</code> で欠損のある行を表示し、<code>Month</code> の列を見る</li>
+                  <li>ヒント：<code>cyl</code> と <code>year</code> は数字だが、何を表しているか</li>
                 </ul>
               </li>
             </ul>
           </li>
           <li><strong>選択演習</strong>
             <ul>
-              <li><a href="seminar_r.html#wrangle">R の04「filter」</a>のコードを実行しながら、surveyを使って、<code>filter()</code> で、生まれ変わるなら「動物」を選んだ人だけを取り出す</li>
-              <li><a href="seminar_r.html#wrangle">R の04「mutate」</a>のコードを実行しながら、surveyを使って、<code>mutate()</code> で、家を出るまでの時間を「時間」の単位に換算した列を作る</li>
+              <li>surveyを読み込み、<code>head(survey)</code> で各列の型を確認する</li>
+              <li><code>summary(survey)</code> を実行し、量的変数と質的変数で出力がどう違うかを確かめる</li>
             </ul>
           </li>
         </ul>
@@ -362,28 +345,70 @@
     </ol>
     <p class="goal-label">◆ 到達目標</p>
     <div class="checklist">
-      <div>欠損値が分析に与える影響を説明でき、Rで確認・処理できる</div>
+      <div>スクリプトにコードを書いて実行・保存できる</div>
+      <div>データの行数・列数・変数の型を確認できる</div>
     </div>
     <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
   </div>
 
   <div class="session">
-    <h2 id="kai4"><span class="num">第4回</span>代表値・散らばりの指標／記述統計</h2>
+    <h2 id="kai4"><span class="num">第4回</span>データの質／データの絞り込みと変数の作成</h2>
     <ol>
-      <li>講義：代表値・散らばりの指標</li>
-      <li>演習：記述統計
+      <li>講義：データの質</li>
+      <li>演習：データの絞り込みと変数の作成
         <ul>
           <li><strong>必須演習</strong>
             <ul>
-              <li><a href="seminar_r.html#descriptive">R の06「変数ごとの統計量」</a>のコードを実行しながら、mpgで平均・中央値・標準偏差を求める
+              <li><a href="seminar_r.html#wrangle">R の04「パイプ演算子」「filter」「select」「mutate」</a>のコードを実行しながら、mpgで <code>filter()</code>・<code>select()</code>・<code>mutate()</code> を使う
                 <ul>
-                  <li>【変える】<code>hwy</code> を <code>cty</code> にして、<code>hwy</code> の値と比べる</li>
+                  <li>【変える】<code>filter()</code> の条件の <code>class</code> を別の車種にする</li>
+                  <li>【変える】<code>mutate()</code> で、<code>hwy</code>（マイル/ガロン）に 0.425 をかけて km/L に換算した列を作る</li>
                 </ul>
               </li>
-              <li><a href="seminar_r.html#descriptive">R の06「確認用：summary」「論文用の記述統計表：datasummary」</a>のコードを実行しながら、<code>summary()</code> と <code>datasummary()</code> で記述統計表を作る
+              <li>ペアで相談：<code>hwy</code> が30以上の車にはどんな特徴があるか
                 <ul>
-                  <li><code>summary(df)</code> で、数値の列と文字列の列の表示のされ方の違いを確認する</li>
-                  <li>【変える】<code>datasummary()</code> の右辺に <code>Median</code> を加える</li>
+                  <li>ヒント：<code>filter(hwy &gt;= 30)</code> のあと、<code>class</code> と <code>displ</code> の列を見る</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><strong>選択演習</strong>
+            <ul>
+              <li>surveyを使って、<code>filter()</code> で、生まれ変わるなら「動物」を選んだ人だけを取り出す</li>
+              <li>surveyを使って、<code>mutate()</code> で、家を出るまでの時間を「時間」の単位に換算した列を作る</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ol>
+    <p class="goal-label">◆ 到達目標</p>
+    <div class="checklist">
+      <div>条件に合う行を取り出し、列を選び、新しい変数を作れる</div>
+    </div>
+    <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
+  </div>
+
+  <div class="session">
+    <h2 id="kai5"><span class="num">第5回</span>代表値・散らばり・欠損値／集計</h2>
+    <ol>
+      <li>講義：代表値・散らばりの指標、欠損値がなぜ問題か</li>
+      <li>演習：集計
+        <ul>
+          <li><strong>必須演習</strong>
+            <ul>
+              <li><a href="seminar_r.html#descriptive">R の06「変数ごとの統計量」</a>のコードを実行しながら、mpgで <code>hwy</code> の平均・中央値・標準偏差を求める
+                <ul>
+                  <li>【変える】<code>hwy</code> を <code>cty</code> にする</li>
+                </ul>
+              </li>
+              <li><a href="seminar_r.html#wrangle">R の04「summarise」「group_by」</a>のコードを実行しながら、<code>class</code> 別の <code>hwy</code> の平均を求める
+                <ul>
+                  <li>【予想】<code>group_by(class)</code> を加えると、<code>summarise()</code> の結果は何行になるか</li>
+                </ul>
+              </li>
+              <li><a href="seminar_r.html#wrangle">R の04「欠損値の確認」</a>のコードを実行しながら、airqualityで欠損値を確認し、<code>na.rm = TRUE</code> を使う
+                <ul>
+                  <li>【予想】<code>mean(aq$Ozone)</code> の結果はどうなるか</li>
                 </ul>
               </li>
               <li>ペアで相談：<code>displ</code> の平均と中央値が異なるのはなぜか
@@ -395,9 +420,9 @@
           </li>
           <li><strong>選択演習</strong>
             <ul>
-              <li><a href="seminar_r.html#descriptive">R の06「Word形式で保存する」</a>のコードを実行しながら、mpgの記述統計表をWordに出力する</li>
-              <li><a href="seminar_r.html#descriptive">R の06「変数ごとの統計量」</a>のコードを実行しながら、surveyを使って、睡眠時間の平均と中央値を比べる（欠損があるので <code>na.rm = TRUE</code> が必要）</li>
-              <li><a href="seminar_r.html#wrangle">R の04「group_by」</a>、<a href="seminar_r.html#descriptive">06「変数ごとの統計量」</a>のコードを実行しながら、surveyを使って、<code>group_by()</code> で、生まれ変わるなら の回答別に睡眠時間の平均を出す</li>
+              <li><a href="seminar_r.html#descriptive">R の06「論文用の記述統計表：datasummary」「Word形式で保存する」</a>のコードを実行しながら、mpgの記述統計表をWordに出力する</li>
+              <li>surveyを使って、睡眠時間の平均と中央値を比べる（<code>na.rm = TRUE</code> が必要）</li>
+              <li>surveyを使って、<code>group_by()</code> で、生まれ変わるなら の回答別に睡眠時間の平均を出す</li>
             </ul>
           </li>
         </ul>
@@ -405,13 +430,14 @@
     </ol>
     <p class="goal-label">◆ 到達目標</p>
     <div class="checklist">
-      <div>平均・中央値・分散などの意味を説明でき、Rで計算できる</div>
+      <div>平均・中央値・標準偏差の意味を説明でき、グループ別に計算できる</div>
+      <div>欠損値があるときの計算方法を知っている</div>
     </div>
     <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
   </div>
 
   <div class="session">
-    <h2 id="kai5"><span class="num">第5回</span>データのグラフ化／グラフの作成</h2>
+    <h2 id="kai6"><span class="num">第6回</span>データのグラフ化／グラフの作成</h2>
     <ol>
       <li>講義：グラフの使い分け</li>
       <li>演習：グラフの作成
@@ -453,59 +479,16 @@
   </div>
 
   <div class="session">
-    <h2 id="kai6"><span class="num">第6回</span>回帰分析とは／単回帰の実行</h2>
+    <h2 id="kai7"><span class="num">第7回</span>データを選んで分析する・発表準備</h2>
     <ol>
-      <li>講義：回帰分析は予測であるという前提、回帰式の読み方、傾きの解釈</li>
-      <li>演習：単回帰の実行
-        <ul>
-          <li><strong>必須演習</strong>
-            <ul>
-              <li><a href="seminar_r.html#regression">R の08「単回帰分析」</a>のコードを実行しながら、<code>lm(hwy ~ displ)</code> を実行し、<code>summary()</code> で結果を確認する
-                <ul>
-                  <li>【変える】<code>hwy</code> を <code>cty</code> にして、<code>displ</code> の係数を比べる</li>
-                </ul>
-              </li>
-              <li><a href="seminar_r.html#regression">R の08「予測値を計算する」</a>のコードを実行しながら、<code>predict()</code> で予測値を求める
-                <ul>
-                  <li>予測値（<code>hwy_hat</code>）と実際の値（<code>hwy</code>）を見比べ、ずれが大きい行を探す</li>
-                </ul>
-              </li>
-              <li>ペアで相談：<code>displ</code> の係数を、単位を入れて自分の言葉で説明する
-                <ul>
-                  <li>ヒント：「排気量が1リットル大きい車は、……」に続けて説明する</li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-          <li><strong>選択演習</strong>
-            <ul>
-              <li><a href="seminar_r.html#regression">R の08「予測値を計算する」</a>の補足を見ながら、<code>newdata</code> を指定し、データにない値で予測する</li>
-              <li><a href="seminar_r.html#regression">R の08「結果表の作成」「結果表をWord・PowerPointで保存する」</a>のコードを実行しながら、回帰結果を <code>modelsummary()</code> で表にし、Wordに出力する</li>
-            </ul>
-          </li>
-        </ul>
-      </li>
-    </ol>
-    <p class="goal-label">◆ 到達目標</p>
-    <div class="checklist">
-      <div>回帰式の傾きを解釈できる</div>
-      <div>Rで単回帰を実行し、予測値を求められる</div>
-    </div>
-    <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
-  </div>
-
-  <div class="session">
-    <h2 id="kai7"><span class="num">第7回</span>決定係数・p値の読み方／単回帰の実践・発表準備</h2>
-    <ol>
-      <li>講義：決定係数・p値の読み方</li>
-      <li>演習：単回帰の実践・発表準備
+      <li>演習：データを選んで分析する・発表準備
         <ul>
           <li><strong>必須演習</strong>
             <ul>
               <li><a href="seminar_r.html#import">R の03「CSVファイルの読み込み」</a>のコードを実行しながら、配布データ（census・wage・oecd）から1つ選び、読み込む</li>
-              <li><a href="seminar_r.html#descriptive">R の06「変数ごとの統計量」</a>、<a href="seminar_r.html#viz">07「散布図」</a>のコードを実行しながら、記述統計と散布図で、使う変数を確認する</li>
-              <li><a href="seminar_r.html#regression">R の08「単回帰分析」「結果表をWord・PowerPointで保存する」</a>のコードを実行しながら、単回帰を実行し、結果をWordに出力する</li>
-              <li>ペアで相談：この関係は因果と言えるか、相関にとどまるか
+              <li><a href="seminar_r.html#descriptive">R の06「論文用の記述統計表：datasummary」</a>のコードを実行しながら、使う変数の記述統計表を作る</li>
+              <li><a href="seminar_r.html#viz">R の07</a> のコードを実行しながら、グラフを1〜2枚作り、<code>ggsave()</code> で保存する</li>
+              <li>ペアで相談：グラフと記述統計から何が言えるか。その傾向は因果と言えるか、相関にとどまるか
                 <ul>
                   <li>ヒント：X と Y の両方に影響しそうな、データにない要因を1つ挙げてみる</li>
                 </ul>
@@ -514,8 +497,8 @@
           </li>
           <li><strong>選択演習</strong>
             <ul>
-              <li>説明変数を変えて単回帰を実行し、第8回でどの結果を発表するかを決める</li>
-              <li>別の配布データでも単回帰を試す</li>
+              <li>散布図に <code>+ geom_smooth(method = "lm")</code> を加えて直線を引く</li>
+              <li>別の配布データでもグラフを作る</li>
             </ul>
           </li>
         </ul>
@@ -524,27 +507,26 @@
     </ol>
     <p class="goal-label">◆ 到達目標</p>
     <div class="checklist">
-      <div>決定係数・p値の意味を説明できる</div>
+      <div>データを選び、記述統計表とグラフで特徴を確認できる</div>
       <div>ペアで発表の準備ができている</div>
     </div>
     <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
   </div>
 
   <div class="session">
-    <h2 id="kai8"><span class="num">第8回</span>推定結果の発表（45分）</h2>
+    <h2 id="kai8"><span class="num">第8回</span>分析結果の発表（45分）</h2>
     <ol>
-      <li>ペアでミニ発表（発表3分・質疑3分。2人とも必ず話す）。推定結果をWordなどに出力し、画面共有して話す
+      <li>ペアでミニ発表（発表3分・質疑3分。2人とも必ず話す）。記述統計表とグラフを画面共有して話す
         <ul>
           <li>発表内容：
             <ul>
-              <li>どの変数を使って何を調べたか</li>
-              <li>単回帰の結果（係数・決定係数）の読み方
+              <li>どのデータの、どの変数を使って何を調べたか</li>
+              <li>記述統計表とグラフから何が言えるか
                 <ul>
-                  <li>ヒント：係数は単位を付けて、「X が1大きいと、Y は〜だけ大きい（小さい）と予測される」の形で説明する</li>
-                  <li>ヒント：決定係数は、Y のばらつきのうち、X でどのくらい説明できるかを表す</li>
+                  <li>ヒント：平均と中央値の違い、グループ間の差、散布図の右上がり・右下がりに注目する</li>
                 </ul>
               </li>
-              <li>この関係が因果と言えるか相関に留まるか、その理由
+              <li>その傾向は因果と言えるか、相関にとどまるか、その理由
                 <ul>
                   <li>ヒント：「X が大きいほど Y が大きい傾向がある」と「X が Y を増やす」の違いを意識する</li>
                   <li>ヒント：X と Y の両方に影響しそうな、データにない要因を挙げる</li>
@@ -557,8 +539,8 @@
     </ol>
     <p class="goal-label">◆ 到達目標</p>
     <div class="checklist">
-      <div>回帰分析の結果が何を意味するかを自分の言葉で説明できる</div>
-      <div>結果を因果関係として語ってよいかを考えられる</div>
+      <div>データの特徴を、記述統計とグラフを使って自分の言葉で説明できる</div>
+      <div>傾向を因果関係として語ってよいかを考えられる</div>
     </div>
     <a class="back-to-toc" href="#kaiichiran">↑ 各回一覧に戻る</a>
   </div>
